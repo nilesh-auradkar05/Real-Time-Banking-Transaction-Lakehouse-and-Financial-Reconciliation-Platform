@@ -172,7 +172,8 @@ The warehouse design moves landed CDC through three layers:
 |---|---|
 | **Bronze** | Preserve raw changes, file lineage and load history; deduplicate transport events |
 | **Silver** | Parse payloads, normalize codes and nulls, apply deletes and build SCD Type 2 history for changing dimensions |
-| **Gold** | Build shared dimensions, transaction and loan facts, daily account balances and business marts |
+| **Gold** | Build shared dimensions, transaction and loan facts, and daily account balances |
+| **Marts** | Business-ready tables for Power BI with enforced contracts: monthly balances, loan portfolio, customer 360, transaction and reconciliation summaries, replay quality; snapshots keep the history of derived segments |
 
 | Gold fact | Grain | Business use |
 |---|---|---|
@@ -273,7 +274,7 @@ A lost **delete** leaves the row live in Silver and Gold, because a snapshot can
 └── uv.lock                       # Locked Python environment
 ```
 
-Also present: `banking_dbt/` (staging, Silver current state and SCD2 history, Gold star schema and marts), `snowflake/` (numbered setup, COPY and reconciliation SQL), `docker/dags/` (Airflow DAG plus the `banking_pipeline` helper package), `scripts/` (source snapshot export and reconciliation), and `ci/` (emulator fixtures and runner). The dataset and local environment files are gitignored.
+Also present: `banking_dbt/` (staging, Silver current state and SCD2 history, Gold star schema, MARTS and snapshots), `snowflake/` (numbered setup, COPY and reconciliation SQL), `docker/dags/` (Airflow DAG plus the `banking_pipeline` helper package), `scripts/` (source snapshot export and reconciliation), and `ci/` (emulator fixtures and runner). The dataset and local environment files are gitignored.
 
 ## Setup
 

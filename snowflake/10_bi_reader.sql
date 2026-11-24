@@ -1,0 +1,36 @@
+-- Read-only access for Power BI: the business-ready MARTS layer, derived-state snapshots, and the
+-- latest source-versus-warehouse reconciliation result. Nothing in RAW, SILVER or GOLD.
+-- Safe to re-run. Run after 00_bootstrap.sql. Key-pair authentication: see the end of this file.
+USE ROLE ACCOUNTADMIN;
+
+CREATE WAREHOUSE IF NOT EXISTS BANKING_BI_WH
+  WAREHOUSE_SIZE = XSMALL AUTO_SUSPEND = 60 AUTO_RESUME = TRUE INITIALLY_SUSPENDED = TRUE;
+
+-- dbt creates these on its first build; creating them here lets the grants below run first.
+CREATE SCHEMA IF NOT EXISTS BANKING_LAKEHOUSE.MARTS;
+CREATE SCHEMA IF NOT EXISTS BANKING_LAKEHOUSE.SNAPSHOTS;
+
+CREATE ROLE IF NOT EXISTS BANKING_BI_READER;
+GRANT USAGE ON WAREHOUSE BANKING_BI_WH              TO ROLE BANKING_BI_READER;
+GRANT USAGE ON DATABASE  BANKING_LAKEHOUSE          TO ROLE BANKING_BI_READER;
+GRANT USAGE ON SCHEMA    BANKING_LAKEHOUSE.MARTS     TO ROLE BANKING_BI_READER;
+GRANT USAGE ON SCHEMA    BANKING_LAKEHOUSE.SNAPSHOTS TO ROLE BANKING_BI_READER;
+GRANT USAGE ON SCHEMA    BANKING_LAKEHOUSE.AUDIT     TO ROLE BANKING_BI_READER;
+
+-- dbt recreates mart tables on every run; FUTURE grants keep access across rebuilds.
+GRANT SELECT ON ALL    TABLES IN SCHEMA BANKING_LAKEHOUSE.MARTS     TO ROLE BANKING_BI_READER;
+GRANT SELECT ON FUTURE TABLES IN SCHEMA BANKING_LAKEHOUSE.MARTS     TO ROLE BANKING_BI_READER;
+GRANT SELECT ON ALL    TABLES IN SCHEMA BANKING_LAKEHOUSE.SNAPSHOTS TO ROLE BANKING_BI_READER;
+GRANT SELECT ON FUTURE TABLES IN SCHEMA BANKING_LAKEHOUSE.SNAPSHOTS TO ROLE BANKING_BI_READER;
+-- Written by scripts/reconcile.py, not dbt: the one AUDIT table the Data Quality page reads.
+GRANT SELECT ON TABLE BANKING_LAKEHOUSE.AUDIT.RECON_RUN TO ROLE BANKING_BI_READER;
+
+CREATE USER IF NOT EXISTS BANKING_BI_USER
+  TYPE = SERVICE DEFAULT_ROLE = BANKING_BI_READER DEFAULT_WAREHOUSE = BANKING_BI_WH TIMEZONE = 'UTC';
+GRANT ROLE BANKING_BI_READER TO USER BANKING_BI_USER;
+
+-- Key pair (run locally, keep the .p8 out of the repository):
+--   openssl genrsa 2048 | openssl pkcs8 -topk8 -inform PEM -out banking_bi_key.p8 -nocrypt
+--   openssl rsa -in banking_bi_key.p8 -pubout -out banking_bi_key.pub
+--   grep -v -- '-----' banking_bi_key.pub | tr -d '\n'
+-- ALTER USER BANKING_BI_USER SET RSA_PUBLIC_KEY = '<that single line>';

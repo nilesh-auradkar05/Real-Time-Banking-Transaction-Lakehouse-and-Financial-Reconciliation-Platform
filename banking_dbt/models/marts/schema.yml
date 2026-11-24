@@ -1,0 +1,473 @@
+# Business-ready layer. Contracts are enforced (dbt_project.yml): column names and types
+# below are the interface Power BI depends on; changing one is a breaking change.
+version: 2
+models:
+  - name: fct_account_balance_monthly
+    description: 'Periodic snapshot: one account per month from its first active month to the as-of month. Months
+      without activity carry the last known closing balance forward. closing_balance is semi-additive: sum it across
+      accounts on one snapshot_date, never across dates.'
+    data_tests:
+      - unique_combination_of_columns:
+          arguments:
+            combination_of_columns:
+              - account_id
+              - month_start
+    columns:
+      - name: account_id
+        data_type: number(38,0)
+        description: Source account id (natural key).
+        data_tests:
+          - not_null
+      - name: month_start
+        data_type: date
+        description: First day of the month.
+        data_tests:
+          - not_null
+      - name: snapshot_date
+        data_type: date
+        description: Month end, or the as-of date for the current partial month.
+      - name: snapshot_date_key
+        data_type: number(38,0)
+        description: yyyymmdd key of snapshot_date.
+      - name: account_key
+        data_type: number(38,0)
+        description: dim_account version in force on the last active day up to this month.
+      - name: owner_client_key
+        data_type: number(38,0)
+        description: dim_client version of the owner on that day.
+      - name: branch_district_key
+        data_type: number(38,0)
+        description: Branch district key.
+      - name: branch_region
+        data_type: varchar
+        description: Branch region name.
+      - name: data_origin_key
+        data_type: number(38,0)
+        description: dim_data_origin key.
+      - name: data_origin
+        data_type: varchar
+        description: czech_original or faker_synthetic.
+        data_tests: &id001
+          - accepted_values:
+              arguments:
+                values:
+                  - czech_original
+                  - faker_synthetic
+                  - unknown
+      - name: has_activity
+        data_type: boolean
+        description: True when the account posted at least one transaction this month.
+      - name: transaction_count
+        data_type: number(38,0)
+        description: Transactions posted this month.
+      - name: credit_amount
+        data_type: number(18,2)
+        description: Sum of credits this month.
+      - name: debit_amount
+        data_type: number(18,2)
+        description: Sum of debits this month (negative).
+      - name: net_amount
+        data_type: number(18,2)
+        description: credit_amount + debit_amount.
+      - name: opening_balance
+        data_type: number(18,2)
+        description: Previous month's closing balance; the first month uses the first day's opening.
+      - name: closing_balance
+        data_type: number(18,2)
+        description: Last determinable closing balance on or before snapshot_date.
+      - name: closing_balance_date
+        data_type: date
+        description: Business date closing_balance was observed.
+      - name: closing_carried_forward
+        data_type: boolean
+        description: True when no closing balance was observed this month and an earlier one is carried.
+      - name: reconciled_days
+        data_type: number(38,0)
+        description: Days this month whose balance reconciled within 0.02.
+      - name: variance_days
+        data_type: number(38,0)
+        description: Days this month with a balance variance above 0.02.
+      - name: ambiguous_days
+        data_type: number(38,0)
+        description: Days whose closing balance could not be determined.
+  - name: mart_loan_portfolio_monthly
+    description: 'One loan per month from grant to the as-of month: repayment progress from LO transactions. Status
+      columns are the loan''s CURRENT status; the source has no status history on business dates.'
+    data_tests:
+      - unique_combination_of_columns:
+          arguments:
+            combination_of_columns:
+              - loan_id
+              - month_start
+    columns:
+      - name: loan_id
+        data_type: number(38,0)
+        description: Source loan id (natural key).
+        data_tests:
+          - not_null
+      - name: month_start
+        data_type: date
+        description: First day of the month.
+        data_tests:
+          - not_null
+      - name: snapshot_date
+        data_type: date
+        description: Month end, or the as-of date for the current partial month.
+      - name: snapshot_date_key
+        data_type: number(38,0)
+        description: yyyymmdd key of snapshot_date.
+      - name: loan_key
+        data_type: number(38,0)
+        description: Current dim_loan version.
+      - name: account_key
+        data_type: number(38,0)
+        description: dim_account version from fact_loan.
+      - name: owner_client_key
+        data_type: number(38,0)
+        description: dim_client version of the account owner from fact_loan.
+      - name: branch_district_key
+        data_type: number(38,0)
+        description: Branch district key.
+      - name: branch_region
+        data_type: varchar
+        description: Branch region name.
+      - name: data_origin
+        data_type: varchar
+        description: czech_original or faker_synthetic.
+        data_tests: *id001
+      - name: granted_date
+        data_type: date
+        description: Date the loan was granted.
+      - name: loan_amount
+        data_type: number(18,2)
+        description: Original principal.
+      - name: duration_months
+        data_type: number(38,0)
+        description: Term in months.
+      - name: monthly_payment
+        data_type: number(18,2)
+        description: Contractual monthly payment.
+      - name: payments_in_month
+        data_type: number(38,0)
+        description: LO repayments posted this month.
+      - name: repaid_in_month
+        data_type: number(18,2)
+        description: Amount repaid this month.
+      - name: payments_made_to_date
+        data_type: number(38,0)
+        description: Cumulative LO repayments up to snapshot_date.
+      - name: payments_expected_to_date
+        data_type: number(38,0)
+        description: Whole months since grant, capped at the term (same approximation as fact_loan).
+      - name: payments_behind
+        data_type: number(38,0)
+        description: Expected minus made, floored at 0.
+      - name: repaid_to_date
+        data_type: number(18,2)
+        description: Cumulative amount repaid.
+      - name: amount_outstanding
+        data_type: number(18,2)
+        description: loan_amount - repaid_to_date, floored at 0.
+      - name: is_in_arrears
+        data_type: boolean
+        description: payments_behind >= var risk_payments_behind_medium.
+      - name: current_status_code
+        data_type: varchar
+        description: 'Current status: A, B, C or D.'
+        data_tests:
+          - accepted_values:
+              arguments:
+                values:
+                  - A
+                  - B
+                  - C
+                  - D
+                  - UNKNOWN
+      - name: current_status_name
+        data_type: varchar
+        description: FINISHED_OK, FINISHED_PROBLEM, RUNNING_OK or RUNNING_PROBLEM.
+      - name: current_is_problem
+        data_type: boolean
+        description: Current status is B or D.
+  - name: mart_customer_360
+    description: 'One current client with balances, activity and loan risk as of the latest posted business date.
+      segment and risk_band history: snapshots/snap_customer_segment.'
+    columns:
+      - name: client_key
+        data_type: number(38,0)
+        description: Current dim_client version.
+        data_tests:
+          - unique
+          - not_null
+      - name: client_id
+        data_type: number(38,0)
+        description: Source client id (natural key).
+        data_tests:
+          - unique
+          - not_null
+      - name: home_district_id
+        data_type: number(38,0)
+        description: Home district id.
+      - name: home_region
+        data_type: varchar
+        description: Home region name.
+      - name: gender
+        data_type: varchar
+        description: M or F.
+      - name: as_of_date
+        data_type: date
+        description: Latest posted business date the figures are measured at.
+      - name: owned_account_count
+        data_type: number(38,0)
+        description: Accounts the client owns (OWNER disposition).
+      - name: total_balance
+        data_type: number(18,2)
+        description: Sum of the latest closing balances of owned accounts.
+      - name: transaction_count
+        data_type: number(38,0)
+        description: Lifetime transactions on accounts the client owns.
+      - name: lifetime_net_cash_movement
+        data_type: number(18,2)
+        description: Lifetime net amount on owned accounts.
+      - name: last_transaction_date
+        data_type: date
+        description: Latest business date with a transaction.
+      - name: days_since_last_transaction
+        data_type: number(38,0)
+        description: as_of_date - last_transaction_date.
+      - name: loan_count
+        data_type: number(38,0)
+        description: Loans on owned accounts.
+      - name: original_loan_exposure
+        data_type: number(18,2)
+        description: Sum of original principal.
+      - name: has_problem_loan
+        data_type: boolean
+        description: Any loan currently in status B or D.
+      - name: max_payments_behind
+        data_type: number(38,0)
+        description: Largest payments_behind across the client's loans at the as-of month.
+      - name: segment
+        data_type: varchar
+        description: DISPONENT_ONLY, INACTIVE, PREMIUM, STANDARD or BASIC (thresholds in dbt_project.yml vars).
+        data_tests:
+          - accepted_values:
+              arguments:
+                values:
+                  - DISPONENT_ONLY
+                  - INACTIVE
+                  - PREMIUM
+                  - STANDARD
+                  - BASIC
+      - name: risk_band
+        data_type: varchar
+        description: NO_LOAN, HIGH (problem loan), MEDIUM (in arrears) or LOW.
+        data_tests:
+          - accepted_values:
+              arguments:
+                values:
+                  - NO_LOAN
+                  - HIGH
+                  - MEDIUM
+                  - LOW
+  - name: mart_transaction_daily
+    description: Daily transaction totals by origin, transaction type and branch region. active_accounts is not
+      additive.
+    data_tests:
+      - unique_combination_of_columns:
+          arguments:
+            combination_of_columns:
+              - business_date
+              - data_origin
+              - direction
+              - type_code
+              - operation_code
+              - category_code
+              - branch_region
+    columns:
+      - name: business_date
+        data_type: date
+        description: Business date.
+        data_tests:
+          - not_null
+      - name: date_key
+        data_type: number(38,0)
+        description: yyyymmdd key of business_date.
+      - name: data_origin
+        data_type: varchar
+        description: czech_original or faker_synthetic.
+        data_tests: *id001
+      - name: direction
+        data_type: varchar
+        description: CREDIT, DEBIT or UNKNOWN.
+      - name: type_code
+        data_type: varchar
+        description: Source transaction type.
+      - name: operation_code
+        data_type: varchar
+        description: Source operation code.
+      - name: category_code
+        data_type: varchar
+        description: Source category code.
+      - name: branch_region
+        data_type: varchar
+        description: Branch region name.
+      - name: transaction_count
+        data_type: number(38,0)
+        description: Transactions posted.
+      - name: active_accounts
+        data_type: number(38,0)
+        description: Distinct accounts. Not additive across rows.
+      - name: credit_amount
+        data_type: number(18,2)
+        description: Sum of credits.
+      - name: debit_amount
+        data_type: number(18,2)
+        description: Sum of debits (negative).
+      - name: net_amount
+        data_type: number(18,2)
+        description: credit_amount + debit_amount.
+      - name: late_arriving_count
+        data_type: number(38,0)
+        description: Transactions that reached the warehouse after the late-arrival threshold.
+  - name: mart_reconciliation_daily
+    description: Account-day balance reconciliation summarised per business date.
+    columns:
+      - name: business_date
+        data_type: date
+        description: Business date.
+        data_tests:
+          - unique
+          - not_null
+      - name: date_key
+        data_type: number(38,0)
+        description: yyyymmdd key of business_date.
+      - name: account_days
+        data_type: number(38,0)
+        description: Accounts with activity that day.
+      - name: reconciled_account_days
+        data_type: number(38,0)
+        description: Closing = previous closing + net, within 0.02.
+      - name: variance_account_days
+        data_type: number(38,0)
+        description: Difference above 0.02.
+      - name: ambiguous_account_days
+        data_type: number(38,0)
+        description: Closing balance could not be determined.
+      - name: no_baseline_account_days
+        data_type: number(38,0)
+        description: No comparable previous day.
+      - name: reconciled_pct
+        data_type: number(9,2)
+        description: Reconciled share of the days that could be checked.
+      - name: total_absolute_variance
+        data_type: number(18,2)
+        description: Sum of absolute variances.
+      - name: net_cash_movement
+        data_type: number(18,2)
+        description: Sum of net amounts.
+  - name: mart_replay_run_quality
+    description: Delivery and latency figures per replay run, with run timing. replay_run_key -1 holds unexplained
+      changes.
+    columns:
+      - name: replay_run_key
+        data_type: number(38,0)
+        description: replay_run_id, or -1 for changes no replay event explains.
+        data_tests:
+          - unique
+          - not_null
+      - name: replay_run_id
+        data_type: number(38,0)
+        description: Replay run id (null on the -1 row).
+      - name: scenario
+        data_type: varchar
+        description: Replay scenario name.
+      - name: run_status
+        data_type: varchar
+        description: running, completed, interrupted or failed.
+      - name: started_at_utc
+        data_type: timestamp_ntz
+        description: Run start (UTC).
+      - name: ended_at_utc
+        data_type: timestamp_ntz
+        description: Run end (UTC).
+      - name: run_duration_seconds
+        data_type: number(18,3)
+        description: ended_at - started_at.
+      - name: planned_changes
+        data_type: number(38,0)
+        description: Expected changes.
+      - name: committed_changes
+        data_type: number(38,0)
+        description: Expected changes committed in PostgreSQL.
+      - name: delivered
+        data_type: number(38,0)
+        description: Change events delivered once.
+      - name: duplicate_delivered
+        data_type: number(38,0)
+        description: Change events delivered more than once.
+      - name: missing
+        data_type: number(38,0)
+        description: Unacknowledged losses (fail the build).
+      - name: missing_acknowledged
+        data_type: number(38,0)
+        description: Reviewed and acknowledged losses.
+      - name: recovered_by_snapshot
+        data_type: number(38,0)
+        description: State arrived only through a re-snapshot.
+      - name: pending
+        data_type: number(38,0)
+        description: Committed within the grace window.
+      - name: not_committed
+        data_type: number(38,0)
+        description: Planned but never committed.
+      - name: unexpected_changes
+        data_type: number(38,0)
+        description: Warehouse changes no replay event explains.
+      - name: late_injected
+        data_type: number(38,0)
+        description: Changes injected as late arrivals.
+      - name: late_delivered
+        data_type: number(38,0)
+        description: Late arrivals that were delivered.
+      - name: delivered_pct
+        data_type: number(9,2)
+        description: Change events delivered, over changes old enough to judge.
+      - name: state_converged_pct
+        data_type: number(9,2)
+        description: State in the warehouse by event or snapshot, same base.
+      - name: p50_end_to_end_seconds
+        data_type: number(18,3)
+        description: Median PostgreSQL commit to Snowflake load.
+      - name: p95_end_to_end_seconds
+        data_type: number(18,3)
+        description: 95th percentile, end to end.
+      - name: p95_capture_seconds
+        data_type: number(18,3)
+        description: 95th percentile, commit to Kafka.
+      - name: p95_landing_seconds
+        data_type: number(18,3)
+        description: 95th percentile, Kafka to S3.
+      - name: p95_load_seconds
+        data_type: number(18,3)
+        description: 95th percentile, S3 to Snowflake.
+      - name: committed_changes_per_second
+        data_type: number(18,2)
+        description: Replay throughput.
+exposures:
+  - name: banking_power_bi_report
+    label: Banking analytics (Power BI)
+    type: dashboard
+    maturity: medium
+    description: Transaction Ledger, Loan Portfolio, Customer 360 and Data Quality pages, built on an import semantic
+      model in Microsoft Fabric.
+    owner:
+      name: Nilesh Auradkar
+      email: nilesh.auradkar.0599@gmail.com
+    depends_on:
+      - ref('fct_account_balance_monthly')
+      - ref('mart_loan_portfolio_monthly')
+      - ref('mart_customer_360')
+      - ref('mart_transaction_daily')
+      - ref('mart_reconciliation_daily')
+      - ref('mart_replay_run_quality')

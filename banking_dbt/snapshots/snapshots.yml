@@ -1,0 +1,24 @@
+# History of state the warehouse derives and overwrites on every run. Source-table history comes
+# from CDC (macros/parse_debezium.sql, cdc_scd2_history), never from snapshots: a snapshot only
+# sees the state at each dbt run and would miss changes between runs (docs/data_model.md).
+# dbt-snowflake stamps dbt_valid_from with convert_timezone('UTC', current_timestamp()), so
+# snapshot times are UTC whatever the session TIMEZONE is.
+snapshots:
+  - name: snap_customer_segment
+    relation: ref('mart_customer_360')
+    description: One row per client per segment / risk band change, as seen at each dbt run.
+    config:
+      unique_key: client_id
+      strategy: check
+      check_cols: [segment, risk_band]
+      hard_deletes: invalidate
+  - name: snap_replay_run_quality
+    relation: ref('mart_replay_run_quality')
+    description: How each replay run's delivery figures changed across dbt runs (PENDING to DELIVERED, acknowledgements).
+    config:
+      unique_key: replay_run_key
+      strategy: check
+      check_cols: [run_status, committed_changes, delivered, duplicate_delivered, missing,
+                   missing_acknowledged, recovered_by_snapshot, pending, not_committed,
+                   unexpected_changes]
+      hard_deletes: invalidate
