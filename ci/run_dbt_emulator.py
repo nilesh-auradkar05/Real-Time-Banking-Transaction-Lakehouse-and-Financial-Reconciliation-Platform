@@ -50,8 +50,7 @@ EMULATOR_SHIMS = {
     "try_to_timestamp_tz(x)":
         "COALESCE(TRY_CAST(x AS TIMESTAMPTZ), TRY_STRPTIME(x, '%Y-%m-%d %H:%M:%S.%g %z'))",
 }
-SCHEMAS = ("RAW", "SILVER", "GOLD", "AUDIT")
-
+SCHEMAS = ("RAW", "SILVER", "GOLD", "AUDIT", "MARTS", "SNAPSHOTS")
 
 def install_shims(conn) -> None:
     """fakesnow gives dbt its own DuckDB cursor, so TEMP macros are invisible to it.
@@ -100,7 +99,9 @@ def run_dbt(work: Path) -> list[str]:
 
     os.environ["DBT_TARGET"] = "ci"
     project = ROOT / "banking_dbt"
-    dbt_vars = f'{{recon_as_of: "{fixtures.AS_OF}", replay_recon_severity: warn}}'
+    # Segment thresholds scaled to the fixture balances so every segment rule is exercised.
+    dbt_vars = (f'{{recon_as_of: "{fixtures.AS_OF}", replay_recon_severity: warn, '
+                f'segment_premium_balance: 1000, segment_standard_balance: 300, segment_inactive_days: 57}}')
     result = dbtRunner().invoke([
         "build", "--project-dir", str(project), "--profiles-dir", str(project / "profiles"),
         "--target-path", str(work / "target"), "--log-path", str(work / "logs"),

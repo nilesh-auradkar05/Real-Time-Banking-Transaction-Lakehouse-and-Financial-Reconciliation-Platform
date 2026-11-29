@@ -241,6 +241,15 @@ Row counts cover the original Czech data only. They exclude placeholder members,
 - **Daily balance chain:** `fact_account_balance_daily` chains balances on the natural `account_id` and reports `account_key` as the version in force at the day's last committed change. Partitioning on `account_key` would restart the chain after every SCD2 change.
 - **Bridge keys:** the bridge points at current versions only and is rebuilt each run, so client history does not multiply its rows.
 
+## Business-ready marts
+
+Power BI reads the `MARTS` schema, not Gold. Each mart has one documented grain and an enforced dbt contract; the full list is in [`../banking_dbt/README.md`](../banking_dbt/README.md).
+
+- **Periodic snapshots:** `fct_account_balance_monthly` and `mart_loan_portfolio_monthly` have a row for every month from first activity (or grant) to the as-of month, including idle months. Balances carry forward, so a month-end total is a plain sum across accounts and needs no "last non-blank" logic in DAX.
+- **As-of date:** the latest posted business date. Months end at the month's last day, except the current month, which ends at the as-of date.
+- **Loan status:** marts report the current status only. Loan versions run on the pipeline clock, so there is no status history on business dates.
+- **Snapshots:** dbt snapshots keep the history of state the warehouse derives itself, customer `segment` and `risk_band` and per-run replay quality, because those tables are rebuilt on every run. Source tables never use snapshots: CDC history is exact, and a snapshot would miss changes between runs.
+
 ## Reconciliation rules, tested against the full dataset
 
 | Check | Result | Rule |

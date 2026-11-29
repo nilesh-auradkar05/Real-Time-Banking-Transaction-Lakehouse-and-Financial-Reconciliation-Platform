@@ -1,0 +1,73 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
+  "name": "c299d764a9d19a0d5f23",
+  "position": {
+    "x": 1096,
+    "y": 120,
+    "z": 6000,
+    "height": 88,
+    "width": 168,
+    "tabOrder": 5000
+  },
+  "visual": {
+    "visualType": "cardVisual",
+    "query": {
+      "queryState": {
+        "Data": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "MART_REPLAY_RUN_QUALITY"
+                    }
+                  },
+                  "Property": "Latest p95 End-to-End (s)"
+                }
+              },
+              "queryRef": "MART_REPLAY_RUN_QUALITY.Latest p95 End-to-End (s)",
+              "nativeQueryRef": "Latest p95 End-to-End (s)",
+              "displayName": "p95 end to end (s)",
+              "format": "#,0.0"
+            }
+          ]
+        }
+      }
+    },
+    "objects": {
+      "value": [
+        {
+          "properties": {
+            "labelDisplayUnits": {
+              "expr": {
+                "Literal": {
+                  "Value": "1D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "MART_REPLAY_RUN_QUALITY.Latest p95 End-to-End (s)"
+          }
+        }
+      ]
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

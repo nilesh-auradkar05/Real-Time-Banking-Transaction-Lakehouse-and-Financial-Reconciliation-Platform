@@ -87,7 +87,3 @@ models:
     columns:
       - name: source_loan_id
         data_tests: [unique, not_null]
-  - name: mart_customer_360
-    columns:
-      - name: client_key
-        data_tests: [unique, not_null]

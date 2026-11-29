@@ -1,0 +1,152 @@
+table RECON_RUN
+	lineageTag: 37c6e41c-1688-4855-bdd9-2400418e7a3d
+
+	measure 'Latest Recon Status' =
+			VAR LastRun = MAX ( RECON_RUN[RECON_RUN_ID] )
+			RETURN CALCULATE ( MAX ( RECON_RUN[STATUS] ), RECON_RUN[RECON_RUN_ID] = LastRun )
+		displayFolder: Pipeline quality
+		lineageTag: bc008c2d-c5a3-41f7-88be-5e41510d0915
+
+	measure 'Accounts Checked' =
+			VAR LastRun = MAX ( RECON_RUN[RECON_RUN_ID] )
+			RETURN CALCULATE ( MAX ( RECON_RUN[ACCOUNTS_CHECKED] ), RECON_RUN[RECON_RUN_ID] = LastRun )
+		formatString: #,0
+		displayFolder: Pipeline quality
+		lineageTag: 7cbd034a-5a70-4859-a728-6545be31ff73
+
+	measure 'Accounts Mismatched' =
+			VAR LastRun = MAX ( RECON_RUN[RECON_RUN_ID] )
+			RETURN CALCULATE ( MAX ( RECON_RUN[ACCOUNTS_MISMATCHED] ), RECON_RUN[RECON_RUN_ID] = LastRun )
+		formatString: #,0
+		displayFolder: Pipeline quality
+		lineageTag: d3ed83e1-0049-4280-96fd-e601be2e1e68
+
+	column RECON_RUN_ID
+		dataType: double
+		lineageTag: 61214a0b-3ba5-461c-877d-dbfe68763398
+		summarizeBy: count
+		sourceColumn: RECON_RUN_ID
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column SNAPSHOT_RUN_ID
+		dataType: string
+		lineageTag: 8b6ca330-1d14-4d28-9a01-81ab96575e40
+		summarizeBy: none
+		sourceColumn: SNAPSHOT_RUN_ID
+
+		annotation SummarizationSetBy = Automatic
+
+	column WINDOW_START
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 5280a03e-01c6-423f-9d1f-b469dc42e026
+		summarizeBy: none
+		sourceColumn: WINDOW_START
+
+		variation Variation
+			isDefault
+			relationship: f08a8aed-b270-4460-a3c1-c19474113057
+			defaultHierarchy: LocalDateTable_9a74d604-d3d9-46ec-88a6-29d3ac4d8b41.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column WINDOW_END
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: fcf0e776-1db3-46d7-8180-b2795d499fa3
+		summarizeBy: none
+		sourceColumn: WINDOW_END
+
+		variation Variation
+			isDefault
+			relationship: f7449471-7d73-4917-b635-64145956d883
+			defaultHierarchy: LocalDateTable_d99fc280-d741-4f17-84cc-5f298cfe29fa.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column AMOUNT_TOLERANCE
+		dataType: double
+		lineageTag: c65a6859-390e-444c-a6f4-755372f3cebf
+		summarizeBy: sum
+		sourceColumn: AMOUNT_TOLERANCE
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column ACCOUNTS_CHECKED
+		dataType: double
+		lineageTag: 9ed6eba1-595d-4322-88ad-0af628610ae1
+		summarizeBy: sum
+		sourceColumn: ACCOUNTS_CHECKED
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column ACCOUNTS_MISMATCHED
+		dataType: double
+		lineageTag: c0b48404-70ca-4760-9a98-995cb1f349c6
+		summarizeBy: sum
+		sourceColumn: ACCOUNTS_MISMATCHED
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column STATUS
+		dataType: string
+		lineageTag: 75bc278f-dec7-4e63-a7d7-c6078c1fb519
+		summarizeBy: none
+		sourceColumn: STATUS
+
+		annotation SummarizationSetBy = Automatic
+
+	column STARTED_AT
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: c9713de7-8720-4ebf-9282-9432d476f7d4
+		summarizeBy: none
+		sourceColumn: STARTED_AT
+
+		variation Variation
+			isDefault
+			relationship: 2c898432-f0bd-49d0-8f4c-301297a6b7df
+			defaultHierarchy: LocalDateTable_3027a731-4172-42d5-a549-ac2af51c1cdf.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+	column FINISHED_AT
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 4967fb59-8f3d-4c96-94a3-c3b5bdba8eaa
+		summarizeBy: none
+		sourceColumn: FINISHED_AT
+
+		variation Variation
+			isDefault
+			relationship: c2406ebb-ecab-4030-b987-b9200595b1f7
+			defaultHierarchy: LocalDateTable_8a4590e8-600e-4fa9-aabd-75b916dcbe44.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+	partition RECON_RUN = m
+		mode: import
+		source =
+				let
+				  Source = Snowflake.Databases("RGPTGVT-DXC99026.snowflakecomputing.com", "BANKING_BI_WH", [Implementation = "2.0"]),
+				  #"Navigation 1" = Source{[Name = "BANKING_LAKEHOUSE", Kind = "Database"]}[Data],
+				  #"Navigation 2" = #"Navigation 1"{[Name = "AUDIT", Kind = "Schema"]}[Data],
+				  #"Navigation 3" = #"Navigation 2"{[Name = "RECON_RUN", Kind = "Table"]}[Data]
+				in
+				  #"Navigation 3"
+
+	annotation PBI_ResultType = Table
+

@@ -1,0 +1,91 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
+  "name": "2a1bff122cf6ab06b023",
+  "position": {
+    "x": 16,
+    "y": 120,
+    "z": 0,
+    "height": 88.000000000000014,
+    "width": 136,
+    "tabOrder": 0
+  },
+  "visual": {
+    "visualType": "cardVisual",
+    "query": {
+      "queryState": {
+        "Data": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "MART_LOAN_PORTFOLIO_MONTHLY"
+                    }
+                  },
+                  "Property": "Loans"
+                }
+              },
+              "queryRef": "MART_LOAN_PORTFOLIO_MONTHLY.Loans",
+              "nativeQueryRef": "Loans",
+              "displayName": "Loans",
+              "format": "#,0"
+            }
+          ]
+        }
+      }
+    },
+    "objects": {
+      "value": [
+        {
+          "properties": {
+            "labelDisplayUnits": {
+              "expr": {
+                "Literal": {
+                  "Value": "1D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "MART_LOAN_PORTFOLIO_MONTHLY.Loans"
+          }
+        }
+      ]
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  },
+  "filterConfig": {
+    "filters": [
+      {
+        "name": "77c501a4506d98c68fdd",
+        "field": {
+          "Measure": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "MART_LOAN_PORTFOLIO_MONTHLY"
+              }
+            },
+            "Property": "Loans"
+          }
+        },
+        "type": "Advanced"
+      }
+    ]
+  }
+}

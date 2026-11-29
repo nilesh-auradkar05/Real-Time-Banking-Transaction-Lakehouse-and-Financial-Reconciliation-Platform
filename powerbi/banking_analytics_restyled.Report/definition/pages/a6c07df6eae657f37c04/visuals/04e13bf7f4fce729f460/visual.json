@@ -1,0 +1,91 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
+  "name": "04e13bf7f4fce729f460",
+  "position": {
+    "x": 424.00000000000006,
+    "y": 120,
+    "z": 3000,
+    "height": 88.000000000000014,
+    "width": 264,
+    "tabOrder": 2000
+  },
+  "visual": {
+    "visualType": "cardVisual",
+    "query": {
+      "queryState": {
+        "Data": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "MART_LOAN_PORTFOLIO_MONTHLY"
+                    }
+                  },
+                  "Property": "Outstanding"
+                }
+              },
+              "queryRef": "MART_LOAN_PORTFOLIO_MONTHLY.Outstanding",
+              "nativeQueryRef": "Outstanding",
+              "displayName": "Outstanding",
+              "format": "#,0.00 \"Kč\";-#,0.00 \"Kč\";#,0.00 \"Kč\""
+            }
+          ]
+        }
+      }
+    },
+    "objects": {
+      "value": [
+        {
+          "properties": {
+            "labelDisplayUnits": {
+              "expr": {
+                "Literal": {
+                  "Value": "1D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "MART_LOAN_PORTFOLIO_MONTHLY.Outstanding"
+          }
+        }
+      ]
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  },
+  "filterConfig": {
+    "filters": [
+      {
+        "name": "d8181ac6cb74ac5e5c0f",
+        "field": {
+          "Measure": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "MART_LOAN_PORTFOLIO_MONTHLY"
+              }
+            },
+            "Property": "Outstanding"
+          }
+        },
+        "type": "Advanced"
+      }
+    ]
+  }
+}

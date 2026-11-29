@@ -8,13 +8,56 @@ A banking data platform that turns historical transactions into a stream of real
 
 The project is built around two questions: **did every source change reach its destination, and do the resulting balances still reconcile?** Historical banking data supplies the business relationships; controlled replay supplies inserts, updates, deletes and late arrivals that exercise the pipeline.
 
-The pipeline runs from PostgreSQL through **S3 landing, Snowflake RAW and dbt Silver/Gold**, orchestrated by an Airflow 3 DAG that records every load in `AUDIT.LOAD_BATCH`. Daily balance reconciliation runs in dbt; source-versus-warehouse account-window reconciliation runs as an optional DAG step. Replay-delivery reconciliation proves that every change the simulator committed reached the warehouse exactly once and measures each hop's latency. Power BI is the next layer. The intended delivery model is **near-real-time analytics**: continuous CDC capture followed by batch or micro-batch warehouse loads.
+The pipeline runs from PostgreSQL through **S3 landing, Snowflake RAW and dbt Silver/Gold**, orchestrated by an Airflow 3 DAG that records every load in `AUDIT.LOAD_BATCH`. Daily balance reconciliation runs in dbt; source-versus-warehouse account-window reconciliation runs as an optional DAG step. Replay-delivery reconciliation proves that every change the simulator committed reached the warehouse exactly once and measures each hop's latency. A contract-enforced MARTS layer feeds a four-page Power BI report. The intended delivery model is **near-real-time analytics**: continuous CDC capture followed by batch or micro-batch warehouse loads.
 
 ![Banking platform architecture: source replay, PostgreSQL CDC, Kafka, object storage, warehouse layers and analytics](docs/Banking%20CDC%20Analytics%20Platform%20Diagram.png)
 
-*The architecture shows the complete target platform, including the warehouse, dead-letter handling, orchestration and dashboards still to be implemented. The current landing target is Amazon S3; the diagram also shows MinIO as an S3-compatible alternative.*
+*The architecture shows the complete target platform. Everything in it runs today except the dead-letter queue. The current landing target is Amazon S3; the diagram also shows MinIO as an S3-compatible alternative.*
 
-**Explore:** [What gets built](#what-gets-built) · [Source data](#source-data) · [Data model diagrams](#data-model-diagrams) · [The pipeline](#the-pipeline) · [Financial reconciliation](#financial-reconciliation) · [Setup](#setup) · [Tests](#tests) · [Known gaps](#known-gaps)
+**Explore:** [Results](#results) · [Dashboard](#dashboard) · [What gets built](#what-gets-built) · [Source data](#source-data) · [Data model diagrams](#data-model-diagrams) · [The pipeline](#the-pipeline) · [Financial reconciliation](#financial-reconciliation) · [Setup](#setup) · [Tests](#tests) · [Known gaps](#known-gaps)
+
+## Results
+
+Measured on the full replay: the 1,056,320-transaction Czech history, one Faker batch, and simulated updates, deletes and late arrivals, in four replay runs.
+
+| Check | Result |
+|---|---|
+| Changes committed in PostgreSQL and reconciled in Snowflake | **1,056,401**, of which **100% delivered**, 0 missing, 0 unexplained |
+| Source-versus-warehouse account reconciliation (`AUDIT.RECON_RUN`) | **MATCH** on all **4,584** accounts, 0 mismatched |
+| Daily balance chain (`closing = previous closing + net`) | **100%** of checkable account-days within 0.02 |
+| Transactions in the warehouse | **1,058,833** = 1,056,320 history + 2,520 Faker − 7 simulated deletes |
+| End-to-end latency, PostgreSQL commit to Snowflake, p95 | **171 s** (50k-change run) and **459 s** (1M-change run), on 15-minute micro-batch loads |
+| Replay rate into PostgreSQL | about **3,300 changes/s** on the full-history run |
+
+Getting there surfaced three real failures: Kafka losing replayed events, Debezium silently skipping changes after a source re-initialisation, and an 8-hour latency error from timestamp parsing. Reconciliation or a dbt test caught each one; the [incident review](docs/incident-2026-11-23.md) covers causes, detection and the guards added.
+
+## Dashboard
+
+Power BI Desktop, import mode over the `MARTS` schema with a read-only key-pair service user. The model, measures and page specification are in [`powerbi/`](powerbi/README.md).
+
+### Transaction Ledger
+
+Volumes, credits, debits and net cash flow by month, operation and branch region, and how much of the data is replayed history versus Faker-generated.
+
+![Transaction Ledger: 1,058,833 transactions, net cash flow by month, transactions by operation, net cash flow by branch region, and the split between Czech history and Faker data](docs/powerbi_imgs/Transaction-Ledger.png)
+
+### Loan Portfolio
+
+Principal, outstanding balance, repayment progress, arrears and problem-loan rates, from monthly loan snapshots.
+
+![Loan Portfolio: 682 loans, outstanding balance and repayments by month, and loans by current status and region](docs/powerbi_imgs/Loan-Portfolio.png)
+
+### Customer 360
+
+Clients by segment and risk band, balance trend from monthly account snapshots, and the top clients by balance.
+
+![Customer 360: 5,469 clients, total balance and accounts by month, clients by segment and risk band, and top clients by balance](docs/powerbi_imgs/Customer-360.png)
+
+### Data Quality
+
+Source-versus-warehouse reconciliation, replay delivery per run, per-hop latency and the daily balance check.
+
+![Data Quality: reconciliation MATCH on 4,584 accounts, 100% delivered, replay runs with latency and throughput, p95 latency by hop, and daily balance reconciliation at 100%](docs/powerbi_imgs/Data-Quality.png)
 
 ## Tech stack
 
@@ -22,7 +65,7 @@ The pipeline runs from PostgreSQL through **S3 landing, Snowflake RAW and dbt Si
 
 **Warehouse and orchestration:** Snowflake (storage integration, external stage, `COPY INTO`) · dbt 1.10 · Apache Airflow 3.3 · GitHub Actions with a fakesnow Snowflake emulator.
 
-**Planned consumption:** Power BI.
+**Consumption:** Power BI Desktop (import model over `MARTS`, key-pair authentication), saved as a `.pbip` project.
 
 ## Source data
 
@@ -172,7 +215,8 @@ The warehouse design moves landed CDC through three layers:
 |---|---|
 | **Bronze** | Preserve raw changes, file lineage and load history; deduplicate transport events |
 | **Silver** | Parse payloads, normalize codes and nulls, apply deletes and build SCD Type 2 history for changing dimensions |
-| **Gold** | Build shared dimensions, transaction and loan facts, daily account balances and business marts |
+| **Gold** | Build shared dimensions, transaction and loan facts, and daily account balances |
+| **Marts** | Business-ready tables for Power BI with enforced contracts: monthly balances, loan portfolio, customer 360, transaction and reconciliation summaries, replay quality; snapshots keep the history of derived segments |
 
 | Gold fact | Grain | Business use |
 |---|---|---|
@@ -273,7 +317,7 @@ A lost **delete** leaves the row live in Silver and Gold, because a snapshot can
 └── uv.lock                       # Locked Python environment
 ```
 
-Also present: `banking_dbt/` (staging, Silver current state and SCD2 history, Gold star schema and marts), `snowflake/` (numbered setup, COPY and reconciliation SQL), `docker/dags/` (Airflow DAG plus the `banking_pipeline` helper package), `scripts/` (source snapshot export and reconciliation), and `ci/` (emulator fixtures and runner). The dataset and local environment files are gitignored.
+Also present: `banking_dbt/` (staging, Silver current state and SCD2 history, Gold star schema, MARTS and snapshots), `snowflake/` (numbered setup, COPY and reconciliation SQL), `docker/dags/` (Airflow DAG plus the `banking_pipeline` helper package), `scripts/` (source snapshot export and reconciliation), and `ci/` (emulator fixtures and runner). The dataset and local environment files are gitignored.
 
 ## Setup
 
@@ -505,8 +549,8 @@ The self-check refuses the Compose database port `5434` and any database with ex
 - **Incremental models:** Silver and Gold rebuild as full tables on each run, which suits the 1M-transaction dataset but not unbounded growth.
 - **Delivery semantics:** The sink is designed for at-least-once delivery. End-to-end duplicate handling and automated recovery checks still need the downstream layers.
 - **Failure handling:** Malformed events stop the sink; a dead-letter queue and its remediation workflow are modelled but not implemented. Consumer-loop and rebalance behavior are not covered by the current unit suite.
-- **Analytics:** Power BI reports and the separate PaySim workload remain planned; PaySim source data is not bundled.
-- **Reproducibility:** Kafka uses the `latest` image tag, and the sink Dockerfile installs unpinned dependencies independently of `uv.lock`.
+- **Analytics:** the Power BI report refreshes on demand from Desktop; it is not published to the Power BI service with a scheduled refresh. The separate PaySim workload remains planned; PaySim source data is not bundled.
+- **Reproducibility:** the sink Dockerfile installs unpinned dependencies independently of `uv.lock`.
 - **CI scope:** CI covers unit tests, the dbt build on an emulator and DAG import. It does not run Kafka, Debezium or Snowflake end to end, and ruff covers only the newer modules.
 
 ## Credits

@@ -1,0 +1,257 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
+  "name": "d68afb5fac82266bed7b",
+  "position": {
+    "x": 16,
+    "y": 220,
+    "z": 9000,
+    "height": 252,
+    "width": 824,
+    "tabOrder": 8000
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "MART_REPLAY_RUN_QUALITY"
+                    }
+                  },
+                  "Property": "REPLAY_RUN_ID"
+                }
+              },
+              "queryRef": "CountNonNull(MART_REPLAY_RUN_QUALITY.REPLAY_RUN_ID)",
+              "nativeQueryRef": "REPLAY_RUN_ID",
+              "displayName": "Run",
+              "format": "0"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "MART_REPLAY_RUN_QUALITY"
+                    }
+                  },
+                  "Property": "SCENARIO"
+                }
+              },
+              "queryRef": "MART_REPLAY_RUN_QUALITY.SCENARIO",
+              "nativeQueryRef": "SCENARIO",
+              "displayName": "Scenario"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "MART_REPLAY_RUN_QUALITY"
+                    }
+                  },
+                  "Property": "RUN_STATUS"
+                }
+              },
+              "queryRef": "MART_REPLAY_RUN_QUALITY.RUN_STATUS",
+              "nativeQueryRef": "RUN_STATUS",
+              "displayName": "Status"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "MART_REPLAY_RUN_QUALITY"
+                    }
+                  },
+                  "Property": "COMMITTED_CHANGES"
+                }
+              },
+              "queryRef": "Sum(MART_REPLAY_RUN_QUALITY.COMMITTED_CHANGES)",
+              "nativeQueryRef": "COMMITTED_CHANGES",
+              "displayName": "Changes",
+              "format": "#,0"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "MART_REPLAY_RUN_QUALITY"
+                    }
+                  },
+                  "Property": "DELIVERED_PCT"
+                }
+              },
+              "queryRef": "Sum(MART_REPLAY_RUN_QUALITY.DELIVERED_PCT)",
+              "nativeQueryRef": "DELIVERED_PCT",
+              "displayName": "Delivered %",
+              "format": "0.00"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "MART_REPLAY_RUN_QUALITY"
+                    }
+                  },
+                  "Property": "P50_END_TO_END_SECONDS"
+                }
+              },
+              "queryRef": "Sum(MART_REPLAY_RUN_QUALITY.P50_END_TO_END_SECONDS)",
+              "nativeQueryRef": "P50_END_TO_END_SECONDS",
+              "displayName": "p50 (s)",
+              "format": "#,0.0"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "MART_REPLAY_RUN_QUALITY"
+                    }
+                  },
+                  "Property": "P95_END_TO_END_SECONDS"
+                }
+              },
+              "queryRef": "Sum(MART_REPLAY_RUN_QUALITY.P95_END_TO_END_SECONDS)",
+              "nativeQueryRef": "P95_END_TO_END_SECONDS",
+              "displayName": "p95 (s)",
+              "format": "#,0.0"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "MART_REPLAY_RUN_QUALITY"
+                    }
+                  },
+                  "Property": "COMMITTED_CHANGES_PER_SECOND"
+                }
+              },
+              "queryRef": "Sum(MART_REPLAY_RUN_QUALITY.COMMITTED_CHANGES_PER_SECOND)",
+              "nativeQueryRef": "COMMITTED_CHANGES_PER_SECOND",
+              "displayName": "Changes/s",
+              "format": "#,0"
+            }
+          ]
+        }
+      }
+    },
+    "objects": {
+      "columnHeaders": [
+        {
+          "properties": {
+            "columnAdjustment": {
+              "expr": {
+                "Literal": {
+                  "Value": "'fitToContent'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Replay runs'"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "subTitle": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  },
+  "filterConfig": {
+    "filters": [
+      {
+        "name": "ed130edd2a71a9e8037b",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "MART_REPLAY_RUN_QUALITY"
+              }
+            },
+            "Property": "REPLAY_RUN_KEY"
+          }
+        },
+        "type": "Advanced",
+        "filter": {
+          "Version": 2,
+          "From": [
+            {
+              "Name": "m",
+              "Entity": "MART_REPLAY_RUN_QUALITY",
+              "Type": 0
+            }
+          ],
+          "Where": [
+            {
+              "Condition": {
+                "Not": {
+                  "Expression": {
+                    "Comparison": {
+                      "ComparisonKind": 0,
+                      "Left": {
+                        "Column": {
+                          "Expression": {
+                            "SourceRef": {
+                              "Source": "m"
+                            }
+                          },
+                          "Property": "REPLAY_RUN_KEY"
+                        }
+                      },
+                      "Right": {
+                        "Literal": {
+                          "Value": "-1L"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "howCreated": "User"
+      }
+    ]
+  }
+}

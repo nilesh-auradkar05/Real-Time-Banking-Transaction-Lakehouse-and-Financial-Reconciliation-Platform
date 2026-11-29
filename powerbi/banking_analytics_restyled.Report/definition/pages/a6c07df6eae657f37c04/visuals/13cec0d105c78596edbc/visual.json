@@ -1,0 +1,91 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
+  "name": "13cec0d105c78596edbc",
+  "position": {
+    "x": 896,
+    "y": 120,
+    "z": 5000,
+    "height": 88.000000000000014,
+    "width": 168,
+    "tabOrder": 4000
+  },
+  "visual": {
+    "visualType": "cardVisual",
+    "query": {
+      "queryState": {
+        "Data": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "MART_LOAN_PORTFOLIO_MONTHLY"
+                    }
+                  },
+                  "Property": "Arrears Rate"
+                }
+              },
+              "queryRef": "MART_LOAN_PORTFOLIO_MONTHLY.Arrears Rate",
+              "nativeQueryRef": "Arrears Rate",
+              "displayName": "Arrears rate",
+              "format": "0.0%"
+            }
+          ]
+        }
+      }
+    },
+    "objects": {
+      "value": [
+        {
+          "properties": {
+            "labelDisplayUnits": {
+              "expr": {
+                "Literal": {
+                  "Value": "1D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "MART_LOAN_PORTFOLIO_MONTHLY.Arrears Rate"
+          }
+        }
+      ]
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  },
+  "filterConfig": {
+    "filters": [
+      {
+        "name": "5d39d2a6aa89dce3d2e9",
+        "field": {
+          "Measure": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "MART_LOAN_PORTFOLIO_MONTHLY"
+              }
+            },
+            "Property": "Arrears Rate"
+          }
+        },
+        "type": "Advanced"
+      }
+    ]
+  }
+}

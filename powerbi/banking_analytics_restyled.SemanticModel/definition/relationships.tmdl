@@ -1,0 +1,76 @@
+relationship 81bd68b9-155f-4352-b291-c7564bf2440d
+	joinOnDateBehavior: datePartOnly
+	fromColumn: FCT_ACCOUNT_BALANCE_MONTHLY.MONTH_START
+	toColumn: LocalDateTable_832690dd-65a0-41c9-800f-8094cedf7cd0.Date
+
+relationship 9e64b77f-4f4c-4dac-a548-9d50f87f514a
+	joinOnDateBehavior: datePartOnly
+	fromColumn: FCT_ACCOUNT_BALANCE_MONTHLY.CLOSING_BALANCE_DATE
+	toColumn: LocalDateTable_d5011e28-729f-4bed-933e-ca8083eeef12.Date
+
+relationship e34441da-7c17-4e08-935c-c481003e8978
+	joinOnDateBehavior: datePartOnly
+	fromColumn: MART_CUSTOMER_360.AS_OF_DATE
+	toColumn: LocalDateTable_719ab335-1fbd-448e-a1b0-198b71f4a221.Date
+
+relationship 13eac82d-2f44-4a54-899f-1c68ad5b0d8c
+	joinOnDateBehavior: datePartOnly
+	fromColumn: MART_CUSTOMER_360.LAST_TRANSACTION_DATE
+	toColumn: LocalDateTable_f84bb1d3-216a-420d-b4b4-c172d12a4cb9.Date
+
+relationship 35d41a33-eb32-4dce-b336-e33a0e87e6bb
+	joinOnDateBehavior: datePartOnly
+	fromColumn: MART_LOAN_PORTFOLIO_MONTHLY.MONTH_START
+	toColumn: LocalDateTable_d358c076-0c5e-43fe-b550-79bba7b27ab9.Date
+
+relationship 93191ad8-6a44-4dac-a1e7-19d8c3d99f2a
+	joinOnDateBehavior: datePartOnly
+	fromColumn: MART_LOAN_PORTFOLIO_MONTHLY.GRANTED_DATE
+	toColumn: LocalDateTable_a6766f49-c86d-4b7e-ac90-b41a1bbe2905.Date
+
+relationship 57917db5-5b9f-4a11-b5c0-08889a8544a5
+	joinOnDateBehavior: datePartOnly
+	fromColumn: MART_REPLAY_RUN_QUALITY.STARTED_AT_UTC
+	toColumn: LocalDateTable_4ab2c699-e741-4095-9e8e-034410586ad0.Date
+
+relationship 4bc0ef86-b56c-46fa-b86f-364b8a91a0b6
+	joinOnDateBehavior: datePartOnly
+	fromColumn: MART_REPLAY_RUN_QUALITY.ENDED_AT_UTC
+	toColumn: LocalDateTable_cf95ac5f-3c98-4622-a69c-6ab2256932ce.Date
+
+relationship rel_transactions_date
+	fromColumn: MART_TRANSACTION_DAILY.BUSINESS_DATE
+	toColumn: Calendar.Date
+
+relationship rel_reconciliation_date
+	fromColumn: MART_RECONCILIATION_DAILY.BUSINESS_DATE
+	toColumn: Calendar.Date
+
+relationship rel_balances_date
+	fromColumn: FCT_ACCOUNT_BALANCE_MONTHLY.SNAPSHOT_DATE
+	toColumn: Calendar.Date
+
+relationship rel_loans_date
+	fromColumn: MART_LOAN_PORTFOLIO_MONTHLY.SNAPSHOT_DATE
+	toColumn: Calendar.Date
+
+relationship f08a8aed-b270-4460-a3c1-c19474113057
+	joinOnDateBehavior: datePartOnly
+	fromColumn: RECON_RUN.WINDOW_START
+	toColumn: LocalDateTable_9a74d604-d3d9-46ec-88a6-29d3ac4d8b41.Date
+
+relationship f7449471-7d73-4917-b635-64145956d883
+	joinOnDateBehavior: datePartOnly
+	fromColumn: RECON_RUN.WINDOW_END
+	toColumn: LocalDateTable_d99fc280-d741-4f17-84cc-5f298cfe29fa.Date
+
+relationship 2c898432-f0bd-49d0-8f4c-301297a6b7df
+	joinOnDateBehavior: datePartOnly
+	fromColumn: RECON_RUN.STARTED_AT
+	toColumn: LocalDateTable_3027a731-4172-42d5-a549-ac2af51c1cdf.Date
+
+relationship c2406ebb-ecab-4030-b987-b9200595b1f7
+	joinOnDateBehavior: datePartOnly
+	fromColumn: RECON_RUN.FINISHED_AT
+	toColumn: LocalDateTable_8a4590e8-600e-4fa9-aabd-75b916dcbe44.Date
+

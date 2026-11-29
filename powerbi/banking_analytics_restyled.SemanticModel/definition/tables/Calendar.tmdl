@@ -1,0 +1,74 @@
+table Calendar
+	lineageTag: 0d3c1295-f0da-4803-880c-f230fdf8fcc5
+	dataCategory: Time
+
+	column Date
+		isKey
+		formatString: General Date
+		lineageTag: c1789b53-9a31-4ec5-92af-2fefee7873cc
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Date]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Year
+		formatString: 0
+		lineageTag: 7bec4386-8ee6-4b7a-b11c-752a19f600ac
+		summarizeBy: sum
+		isNameInferred
+		sourceColumn: [Year]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Quarter
+		lineageTag: 210299c9-2781-4673-aba0-88915a969cf6
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Quarter]
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Month Number'
+		formatString: 0
+		lineageTag: d9c9463f-a952-48e7-aa9c-883ddb58b97a
+		summarizeBy: sum
+		isNameInferred
+		sourceColumn: [Month Number]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Month
+		lineageTag: 63e74038-a76c-47fb-ac24-14930ac10f55
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Month]
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Year Month'
+		lineageTag: 5de6c0d0-5f08-40eb-831f-5c08ecb00ff8
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Year Month]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Calendar = calculated
+		mode: import
+		source =
+				
+				VAR MinBusinessDate = MIN( MART_TRANSACTION_DAILY[BUSINESS_DATE] )
+				VAR MaxBusinessDate = MAX( MART_TRANSACTION_DAILY[BUSINESS_DATE] )
+				RETURN
+				    ADDCOLUMNS(
+				        CALENDAR( DATE ( YEAR ( MinBusinessDate ), 1, 1 ), DATE ( YEAR ( MaxBusinessDate ), 12, 31 ) ),
+				        "Year", YEAR ( [Date] ),
+				        "Quarter", "Q" & QUARTER( [Date] ),
+				        "Month Number", MONTH ( [Date] ),
+				        "Month", FORMAT( [Date], "MMM" ),
+				        "Year Month", FORMAT( [Date], "YYYY-MM" )
+				    )
+
+	annotation PBI_Id = 269996d00b164aedae31a14a45af50b3
+

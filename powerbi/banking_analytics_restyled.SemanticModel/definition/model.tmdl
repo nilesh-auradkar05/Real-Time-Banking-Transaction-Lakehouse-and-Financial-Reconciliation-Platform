@@ -1,0 +1,39 @@
+model Model
+	culture: en-US
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: en-US
+	valueFilterBehavior: independent
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation __PBI_TimeIntelligenceEnabled = 1
+
+annotation PBI_QueryOrder = ["FCT_ACCOUNT_BALANCE_MONTHLY","MART_CUSTOMER_360","MART_LOAN_PORTFOLIO_MONTHLY","MART_RECONCILIATION_DAILY","MART_REPLAY_RUN_QUALITY","MART_TRANSACTION_DAILY","RECON_RUN"]
+
+annotation PBI_ProTooling = ["TMDLView_Desktop","DevMode"]
+
+ref table FCT_ACCOUNT_BALANCE_MONTHLY
+ref table DateTableTemplate_cb36e46e-32af-4213-a377-0c6b2ddbdc7b
+ref table LocalDateTable_832690dd-65a0-41c9-800f-8094cedf7cd0
+ref table LocalDateTable_d5011e28-729f-4bed-933e-ca8083eeef12
+ref table MART_CUSTOMER_360
+ref table LocalDateTable_719ab335-1fbd-448e-a1b0-198b71f4a221
+ref table LocalDateTable_f84bb1d3-216a-420d-b4b4-c172d12a4cb9
+ref table MART_LOAN_PORTFOLIO_MONTHLY
+ref table LocalDateTable_d358c076-0c5e-43fe-b550-79bba7b27ab9
+ref table LocalDateTable_a6766f49-c86d-4b7e-ac90-b41a1bbe2905
+ref table MART_RECONCILIATION_DAILY
+ref table MART_REPLAY_RUN_QUALITY
+ref table LocalDateTable_4ab2c699-e741-4095-9e8e-034410586ad0
+ref table LocalDateTable_cf95ac5f-3c98-4622-a69c-6ab2256932ce
+ref table MART_TRANSACTION_DAILY
+ref table Calendar
+ref table RECON_RUN
+ref table LocalDateTable_9a74d604-d3d9-46ec-88a6-29d3ac4d8b41
+ref table LocalDateTable_d99fc280-d741-4f17-84cc-5f298cfe29fa
+ref table LocalDateTable_3027a731-4172-42d5-a549-ac2af51c1cdf
+ref table LocalDateTable_8a4590e8-600e-4fa9-aabd-75b916dcbe44
+
+ref cultureInfo en-US
+

@@ -1,0 +1,224 @@
+table MART_CUSTOMER_360
+	lineageTag: 76ed660d-3730-4e5a-b316-481c8a17181b
+
+	measure Clients = COUNTROWS ( MART_CUSTOMER_360 )
+		formatString: #,0
+		displayFolder: Customers
+		lineageTag: bc77a1ce-d541-4b0a-9de3-d382550dfdf6
+
+	measure 'Customer Balance' = SUM ( MART_CUSTOMER_360[TOTAL_BALANCE] )
+		formatString: #,0.00
+		displayFolder: Customers
+		lineageTag: 6d01e902-47cc-4d41-a6ce-76ab2922921c
+
+	measure 'Premium Client %' = DIVIDE ( CALCULATE ( [Clients], MART_CUSTOMER_360[SEGMENT] = "PREMIUM" ), [Clients] )
+		formatString: 0.0%
+		displayFolder: Customers
+		lineageTag: 37730d56-4972-4a43-a377-3f415fd330a4
+
+	measure 'Inactive Client %' = DIVIDE ( CALCULATE ( [Clients], MART_CUSTOMER_360[SEGMENT] = "INACTIVE" ), [Clients] )
+		formatString: 0.0%
+		displayFolder: Customers
+		lineageTag: 51f2b88d-ce61-4078-9239-9437ab7bfb8b
+
+	measure 'High Risk Clients' = CALCULATE ( [Clients], MART_CUSTOMER_360[RISK_BAND] = "HIGH" )
+		formatString: #,0
+		displayFolder: Customers
+		lineageTag: 821f3f0a-8012-474b-9b3f-868921480e9d
+
+	column CLIENT_KEY
+		dataType: double
+		lineageTag: 83a52daf-cbfa-443b-a3af-5b0ef7a7904e
+		summarizeBy: sum
+		sourceColumn: CLIENT_KEY
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column CLIENT_ID
+		dataType: double
+		lineageTag: d08fa1f5-eaf8-40fc-bf6b-f1de7df19503
+		summarizeBy: count
+		sourceColumn: CLIENT_ID
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column HOME_DISTRICT_ID
+		dataType: double
+		lineageTag: 1c32ae12-7d31-45e4-854b-7ab8c1d243a9
+		summarizeBy: count
+		sourceColumn: HOME_DISTRICT_ID
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column HOME_REGION
+		dataType: string
+		lineageTag: 7cd69d41-3d12-4e27-96b2-af8333de554a
+		summarizeBy: none
+		sourceColumn: HOME_REGION
+
+		annotation SummarizationSetBy = Automatic
+
+	column GENDER
+		dataType: string
+		lineageTag: d17017fc-e759-4a29-96c7-dfa20da20fb4
+		summarizeBy: none
+		sourceColumn: GENDER
+
+		annotation SummarizationSetBy = Automatic
+
+	column AS_OF_DATE
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 3828e213-ebcb-4b12-89e3-e8d0e40382ca
+		summarizeBy: none
+		sourceColumn: AS_OF_DATE
+
+		variation Variation
+			isDefault
+			relationship: e34441da-7c17-4e08-935c-c481003e8978
+			defaultHierarchy: LocalDateTable_719ab335-1fbd-448e-a1b0-198b71f4a221.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column OWNED_ACCOUNT_COUNT
+		dataType: double
+		lineageTag: aeea4bd5-5b68-4152-bbf3-c08dfdbd9aae
+		summarizeBy: sum
+		sourceColumn: OWNED_ACCOUNT_COUNT
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column TOTAL_BALANCE
+		dataType: double
+		lineageTag: e2321bba-3e32-4a9d-ae18-caf27325fe06
+		summarizeBy: sum
+		sourceColumn: TOTAL_BALANCE
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column TRANSACTION_COUNT
+		dataType: double
+		lineageTag: 7ed5e44c-7748-4486-bb70-a671abff1bb2
+		summarizeBy: sum
+		sourceColumn: TRANSACTION_COUNT
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column LIFETIME_NET_CASH_MOVEMENT
+		dataType: double
+		lineageTag: 83729443-90ad-48fa-8e64-3c13b406d0e0
+		summarizeBy: sum
+		sourceColumn: LIFETIME_NET_CASH_MOVEMENT
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column LAST_TRANSACTION_DATE
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 36eadf98-eb72-4041-9f63-161cf90f06d1
+		summarizeBy: none
+		sourceColumn: LAST_TRANSACTION_DATE
+
+		variation Variation
+			isDefault
+			relationship: 13eac82d-2f44-4a54-899f-1c68ad5b0d8c
+			defaultHierarchy: LocalDateTable_f84bb1d3-216a-420d-b4b4-c172d12a4cb9.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column DAYS_SINCE_LAST_TRANSACTION
+		dataType: double
+		lineageTag: 601ab4ae-5a6d-4d55-8123-714dcf8f1bf4
+		summarizeBy: sum
+		sourceColumn: DAYS_SINCE_LAST_TRANSACTION
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column LOAN_COUNT
+		dataType: double
+		lineageTag: 5cdd2fb8-e580-4321-b3d3-b306b02bf651
+		summarizeBy: sum
+		sourceColumn: LOAN_COUNT
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column ORIGINAL_LOAN_EXPOSURE
+		dataType: double
+		lineageTag: 89b36376-09df-4443-bbfc-eb1e89a5821c
+		summarizeBy: sum
+		sourceColumn: ORIGINAL_LOAN_EXPOSURE
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column HAS_PROBLEM_LOAN
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 4c6940d0-32eb-486d-84ab-dffba32b6540
+		summarizeBy: none
+		sourceColumn: HAS_PROBLEM_LOAN
+
+		annotation SummarizationSetBy = Automatic
+
+	column MAX_PAYMENTS_BEHIND
+		dataType: double
+		lineageTag: 16d40c48-9395-4057-9202-8b327e22dea4
+		summarizeBy: sum
+		sourceColumn: MAX_PAYMENTS_BEHIND
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column SEGMENT
+		dataType: string
+		lineageTag: 9b339369-51ce-45db-91ee-b4134531e6cb
+		summarizeBy: none
+		sourceColumn: SEGMENT
+
+		annotation SummarizationSetBy = Automatic
+
+	column RISK_BAND
+		dataType: string
+		lineageTag: 8c4737ff-184c-4ac2-bdde-28d046a70b2d
+		summarizeBy: none
+		sourceColumn: RISK_BAND
+
+		annotation SummarizationSetBy = Automatic
+
+	partition MART_CUSTOMER_360 = m
+		mode: import
+		source =
+				let
+				  Source = Snowflake.Databases("RGPTGVT-DXC99026.snowflakecomputing.com", "BANKING_BI_WH", [Implementation = "2.0"]),
+				  #"Navigation 1" = Source{[Name = "BANKING_LAKEHOUSE", Kind = "Database"]}[Data],
+				  #"Navigation 2" = #"Navigation 1"{[Name = "MARTS", Kind = "Schema"]}[Data],
+				  #"Navigation 3" = #"Navigation 2"{[Name = "MART_CUSTOMER_360", Kind = "Table"]}[Data]
+				in
+				  #"Navigation 3"
+
+	annotation PBI_ResultType = Table
+

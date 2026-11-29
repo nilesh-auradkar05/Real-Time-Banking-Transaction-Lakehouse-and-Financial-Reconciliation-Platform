@@ -1,0 +1,91 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
+  "name": "e2786524188e51385a7b",
+  "position": {
+    "x": 696,
+    "y": 120,
+    "z": 4000,
+    "height": 88.000000000000014,
+    "width": 192,
+    "tabOrder": 3000
+  },
+  "visual": {
+    "visualType": "cardVisual",
+    "query": {
+      "queryState": {
+        "Data": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "MART_LOAN_PORTFOLIO_MONTHLY"
+                    }
+                  },
+                  "Property": "Repayment Progress %"
+                }
+              },
+              "queryRef": "MART_LOAN_PORTFOLIO_MONTHLY.Repayment Progress %",
+              "nativeQueryRef": "Repayment Progress %",
+              "displayName": "Repayment progress",
+              "format": "0.0%"
+            }
+          ]
+        }
+      }
+    },
+    "objects": {
+      "value": [
+        {
+          "properties": {
+            "labelDisplayUnits": {
+              "expr": {
+                "Literal": {
+                  "Value": "1D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "MART_LOAN_PORTFOLIO_MONTHLY.Repayment Progress %"
+          }
+        }
+      ]
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  },
+  "filterConfig": {
+    "filters": [
+      {
+        "name": "6a158f8ea0e4c8c93513",
+        "field": {
+          "Measure": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "MART_LOAN_PORTFOLIO_MONTHLY"
+              }
+            },
+            "Property": "Repayment Progress %"
+          }
+        },
+        "type": "Advanced"
+      }
+    ]
+  }
+}

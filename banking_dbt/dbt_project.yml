@@ -5,6 +5,7 @@ profile: banking_dbt
 model-paths: ["models"]
 macro-paths: ["macros"]
 test-paths: ["tests"]
+snapshot-paths: ["snapshots"]
 clean-targets:
   - "target"
   - "dbt_packages"
@@ -24,8 +25,26 @@ models:
     reconciliation:
       +schema: AUDIT
       +materialized: table
+    # Business-ready layer read by Power BI. One documented grain per table, enforced contracts.
+    marts:
+      +schema: MARTS
+      +materialized: table
+      +contract:
+        enforced: true
+
+snapshots:
+  banking_dbt:
+    # History of state the warehouse derives and overwrites each run. Source-table history
+    # comes from CDC (cdc_scd2_history), never from snapshots: see docs/data_model.md.
+    +schema: SNAPSHOTS
 
 vars:
   # Committed changes younger than this are PENDING, not MISSING: two 15-minute DAG intervals.
   replay_grace_minutes: 30
   replay_recon_severity: error
+  # mart_customer_360 segment rules. Balances are in the dataset's units (Czech crowns / 10).
+  segment_premium_balance: 10000
+  segment_standard_balance: 2500
+  segment_inactive_days: 180
+  # Loan risk: MEDIUM when at least this many expected payments are missing.
+  risk_payments_behind_medium: 2

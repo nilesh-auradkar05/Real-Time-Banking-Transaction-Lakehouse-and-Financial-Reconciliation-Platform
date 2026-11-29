@@ -1,0 +1,322 @@
+table MART_LOAN_PORTFOLIO_MONTHLY
+	lineageTag: a27221ed-8395-4730-9d56-eca300f1085b
+
+	measure Loans =
+			VAR LastSnapshot = MAX ( MART_LOAN_PORTFOLIO_MONTHLY[SNAPSHOT_DATE] )
+			RETURN CALCULATE ( DISTINCTCOUNT ( MART_LOAN_PORTFOLIO_MONTHLY[LOAN_ID] ), MART_LOAN_PORTFOLIO_MONTHLY[SNAPSHOT_DATE] = LastSnapshot )
+		formatString: #,0
+		displayFolder: Loans
+		lineageTag: e04a4f65-f158-4065-bf69-5bbfaf5a49a4
+
+	measure 'Principal Granted' =
+			VAR LastSnapshot = MAX ( MART_LOAN_PORTFOLIO_MONTHLY[SNAPSHOT_DATE] )
+			RETURN CALCULATE ( SUM ( MART_LOAN_PORTFOLIO_MONTHLY[LOAN_AMOUNT] ), MART_LOAN_PORTFOLIO_MONTHLY[SNAPSHOT_DATE] = LastSnapshot )
+		formatString: #,0.00
+		displayFolder: Loans
+		lineageTag: 62c8df12-3514-4a66-a173-1fecdd1f0136
+
+	measure Outstanding =
+			VAR LastSnapshot = MAX ( MART_LOAN_PORTFOLIO_MONTHLY[SNAPSHOT_DATE] )
+			RETURN CALCULATE ( SUM ( MART_LOAN_PORTFOLIO_MONTHLY[AMOUNT_OUTSTANDING] ), MART_LOAN_PORTFOLIO_MONTHLY[SNAPSHOT_DATE] = LastSnapshot )
+		formatString: #,0.00
+		displayFolder: Loans
+		lineageTag: d1109eac-dc4d-4bf6-8b14-fe6738796341
+
+	measure Repaid = SUM ( MART_LOAN_PORTFOLIO_MONTHLY[REPAID_IN_MONTH] )
+		formatString: #,0.00
+		displayFolder: Loans
+		lineageTag: 0c68fdfe-45c3-41c5-a01d-2c085524cdd0
+
+	measure 'Repayment Progress %' =
+			VAR LastSnapshot = MAX ( MART_LOAN_PORTFOLIO_MONTHLY[SNAPSHOT_DATE] )
+			RETURN DIVIDE ( CALCULATE ( SUM ( MART_LOAN_PORTFOLIO_MONTHLY[REPAID_TO_DATE] ), MART_LOAN_PORTFOLIO_MONTHLY[SNAPSHOT_DATE] = LastSnapshot ), [Principal Granted] )
+		formatString: 0.0%
+		displayFolder: Loans
+		lineageTag: d372087c-2f83-4f34-9f38-31b9b1ae126a
+
+	measure 'Loans in Arrears' =
+			VAR LastSnapshot = MAX ( MART_LOAN_PORTFOLIO_MONTHLY[SNAPSHOT_DATE] )
+			RETURN CALCULATE ( DISTINCTCOUNT ( MART_LOAN_PORTFOLIO_MONTHLY[LOAN_ID] ), MART_LOAN_PORTFOLIO_MONTHLY[SNAPSHOT_DATE] = LastSnapshot, MART_LOAN_PORTFOLIO_MONTHLY[IS_IN_ARREARS] = TRUE () )
+		formatString: #,0
+		displayFolder: Loans
+		lineageTag: f182e19e-cd79-41be-bda1-ddf4387232d5
+
+	measure 'Arrears Rate' = DIVIDE ( [Loans in Arrears], [Loans] )
+		formatString: 0.0%
+		displayFolder: Loans
+		lineageTag: a242185d-9182-4648-8b96-350090ab9bb9
+
+	measure 'Problem Loan Rate' =
+			VAR LastSnapshot = MAX ( MART_LOAN_PORTFOLIO_MONTHLY[SNAPSHOT_DATE] )
+			VAR Problem = CALCULATE ( DISTINCTCOUNT ( MART_LOAN_PORTFOLIO_MONTHLY[LOAN_ID] ), MART_LOAN_PORTFOLIO_MONTHLY[SNAPSHOT_DATE] = LastSnapshot, MART_LOAN_PORTFOLIO_MONTHLY[CURRENT_IS_PROBLEM] = TRUE () )
+			RETURN DIVIDE ( Problem, [Loans] )
+		formatString: 0.0%
+		displayFolder: Loans
+		lineageTag: e057fab7-d6da-4826-9a40-423b71f8e7c4
+
+	column LOAN_ID
+		dataType: double
+		lineageTag: 23b0d73c-75a4-45d8-a488-4f15cfa1e2c5
+		summarizeBy: count
+		sourceColumn: LOAN_ID
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column MONTH_START
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 720073ab-aed9-4b88-a4b1-e14a8e127c76
+		summarizeBy: none
+		sourceColumn: MONTH_START
+
+		variation Variation
+			isDefault
+			relationship: 35d41a33-eb32-4dce-b336-e33a0e87e6bb
+			defaultHierarchy: LocalDateTable_d358c076-0c5e-43fe-b550-79bba7b27ab9.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column SNAPSHOT_DATE
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 828e40a1-76f1-4a20-abb5-17caab9a128d
+		summarizeBy: none
+		sourceColumn: SNAPSHOT_DATE
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column SNAPSHOT_DATE_KEY
+		dataType: double
+		lineageTag: d2b4d7bf-533d-44fa-8bd0-f5c3a039c3d9
+		summarizeBy: sum
+		sourceColumn: SNAPSHOT_DATE_KEY
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column LOAN_KEY
+		dataType: double
+		lineageTag: ea8c5b58-8197-4272-87cf-81a203e28502
+		summarizeBy: sum
+		sourceColumn: LOAN_KEY
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column ACCOUNT_KEY
+		dataType: double
+		lineageTag: 0702a346-012b-4ef1-bfe1-55b10ef3d4f8
+		summarizeBy: sum
+		sourceColumn: ACCOUNT_KEY
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column OWNER_CLIENT_KEY
+		dataType: double
+		lineageTag: e48d6524-f515-45e2-8f0b-d7449e26aa21
+		summarizeBy: sum
+		sourceColumn: OWNER_CLIENT_KEY
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column BRANCH_DISTRICT_KEY
+		dataType: double
+		lineageTag: a562b545-2c1b-4cc8-8d0a-d7597c86c85e
+		summarizeBy: sum
+		sourceColumn: BRANCH_DISTRICT_KEY
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column BRANCH_REGION
+		dataType: string
+		lineageTag: 8ba3c210-fd28-40e5-9b08-d050e33b74a9
+		summarizeBy: none
+		sourceColumn: BRANCH_REGION
+
+		annotation SummarizationSetBy = Automatic
+
+	column DATA_ORIGIN
+		dataType: string
+		lineageTag: 22a35823-e6b7-4ef3-9ac5-4333237df692
+		summarizeBy: none
+		sourceColumn: DATA_ORIGIN
+
+		annotation SummarizationSetBy = Automatic
+
+	column GRANTED_DATE
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: d5dee330-5219-4366-a29c-20dc9b2f0ed0
+		summarizeBy: none
+		sourceColumn: GRANTED_DATE
+
+		variation Variation
+			isDefault
+			relationship: 93191ad8-6a44-4dac-a1e7-19d8c3d99f2a
+			defaultHierarchy: LocalDateTable_a6766f49-c86d-4b7e-ac90-b41a1bbe2905.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column LOAN_AMOUNT
+		dataType: double
+		lineageTag: 645480be-106d-4330-ad73-63f3d6bee542
+		summarizeBy: sum
+		sourceColumn: LOAN_AMOUNT
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column DURATION_MONTHS
+		dataType: double
+		lineageTag: 6ea36633-79c2-4d85-ab4c-73178add80ef
+		summarizeBy: sum
+		sourceColumn: DURATION_MONTHS
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column MONTHLY_PAYMENT
+		dataType: double
+		lineageTag: d1b87e9d-e4fe-411b-853e-b6eed5eacdaf
+		summarizeBy: sum
+		sourceColumn: MONTHLY_PAYMENT
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column PAYMENTS_IN_MONTH
+		dataType: double
+		lineageTag: ee2a279c-db8b-4388-9ba2-080434821038
+		summarizeBy: sum
+		sourceColumn: PAYMENTS_IN_MONTH
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column REPAID_IN_MONTH
+		dataType: double
+		lineageTag: 0ba3838d-44b5-44c3-a648-74281f14003e
+		summarizeBy: sum
+		sourceColumn: REPAID_IN_MONTH
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column PAYMENTS_MADE_TO_DATE
+		dataType: double
+		lineageTag: bfaae298-44dc-4e0b-8bc0-a766d23eb7c2
+		summarizeBy: sum
+		sourceColumn: PAYMENTS_MADE_TO_DATE
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column PAYMENTS_EXPECTED_TO_DATE
+		dataType: double
+		lineageTag: 060afd88-bf37-4795-97cf-d527e8f27f5c
+		summarizeBy: sum
+		sourceColumn: PAYMENTS_EXPECTED_TO_DATE
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column PAYMENTS_BEHIND
+		dataType: double
+		lineageTag: 23892975-877d-4f5c-b7e4-d24c152222d6
+		summarizeBy: sum
+		sourceColumn: PAYMENTS_BEHIND
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column REPAID_TO_DATE
+		dataType: double
+		lineageTag: 6700e50b-063a-4bbd-a26c-e0c459e4eaa9
+		summarizeBy: sum
+		sourceColumn: REPAID_TO_DATE
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column AMOUNT_OUTSTANDING
+		dataType: double
+		lineageTag: d5006666-3309-4060-b467-732a27f8de2f
+		summarizeBy: sum
+		sourceColumn: AMOUNT_OUTSTANDING
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column IS_IN_ARREARS
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 21f8e9a0-731b-496d-8bd7-b3cab6db33eb
+		summarizeBy: none
+		sourceColumn: IS_IN_ARREARS
+
+		annotation SummarizationSetBy = Automatic
+
+	column CURRENT_STATUS_CODE
+		dataType: string
+		lineageTag: bbfee844-06a9-4818-ac81-9ba1430cf304
+		summarizeBy: none
+		sourceColumn: CURRENT_STATUS_CODE
+
+		annotation SummarizationSetBy = Automatic
+
+	column CURRENT_STATUS_NAME
+		dataType: string
+		lineageTag: ee66728b-0fa3-46a4-a5b9-fa26b7421073
+		summarizeBy: none
+		sourceColumn: CURRENT_STATUS_NAME
+
+		annotation SummarizationSetBy = Automatic
+
+	column CURRENT_IS_PROBLEM
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 07fe675e-aec7-49f6-aada-ff7548523b8b
+		summarizeBy: none
+		sourceColumn: CURRENT_IS_PROBLEM
+
+		annotation SummarizationSetBy = Automatic
+
+	partition MART_LOAN_PORTFOLIO_MONTHLY = m
+		mode: import
+		source =
+				let
+				  Source = Snowflake.Databases("RGPTGVT-DXC99026.snowflakecomputing.com", "BANKING_BI_WH", [Implementation = "2.0"]),
+				  #"Navigation 1" = Source{[Name = "BANKING_LAKEHOUSE", Kind = "Database"]}[Data],
+				  #"Navigation 2" = #"Navigation 1"{[Name = "MARTS", Kind = "Schema"]}[Data],
+				  #"Navigation 3" = #"Navigation 2"{[Name = "MART_LOAN_PORTFOLIO_MONTHLY", Kind = "Table"]}[Data]
+				in
+				  #"Navigation 3"
+
+	annotation PBI_ResultType = Table
+

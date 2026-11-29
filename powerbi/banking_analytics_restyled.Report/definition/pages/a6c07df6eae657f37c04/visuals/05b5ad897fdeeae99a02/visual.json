@@ -1,0 +1,91 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
+  "name": "05b5ad897fdeeae99a02",
+  "position": {
+    "x": 152,
+    "y": 120,
+    "z": 2000,
+    "height": 88.000000000000014,
+    "width": 272,
+    "tabOrder": 1000
+  },
+  "visual": {
+    "visualType": "cardVisual",
+    "query": {
+      "queryState": {
+        "Data": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "MART_LOAN_PORTFOLIO_MONTHLY"
+                    }
+                  },
+                  "Property": "Principal Granted"
+                }
+              },
+              "queryRef": "MART_LOAN_PORTFOLIO_MONTHLY.Principal Granted",
+              "nativeQueryRef": "Principal Granted",
+              "displayName": "Principal granted",
+              "format": "#,0.00 \"Kč\";-#,0.00 \"Kč\";#,0.00 \"Kč\""
+            }
+          ]
+        }
+      }
+    },
+    "objects": {
+      "value": [
+        {
+          "properties": {
+            "labelDisplayUnits": {
+              "expr": {
+                "Literal": {
+                  "Value": "1D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "MART_LOAN_PORTFOLIO_MONTHLY.Principal Granted"
+          }
+        }
+      ]
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  },
+  "filterConfig": {
+    "filters": [
+      {
+        "name": "0098de4ea0abfb5e294e",
+        "field": {
+          "Measure": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "MART_LOAN_PORTFOLIO_MONTHLY"
+              }
+            },
+            "Property": "Principal Granted"
+          }
+        },
+        "type": "Advanced"
+      }
+    ]
+  }
+}

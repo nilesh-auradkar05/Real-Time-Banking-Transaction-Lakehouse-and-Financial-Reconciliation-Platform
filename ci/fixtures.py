@@ -92,6 +92,7 @@ class Stream:
 
 CZ, FK = "czech_original", "faker_synthetic"
 D1, D2, D3 = date(2013, 1, 5), date(2013, 1, 6), date(2013, 1, 7)
+D4 = date(2013, 3, 4)   # after a month with no activity (February): monthly marts carry balances
 
 
 def _trans(tid, acct, d, amount, balance, ttype, op_code=None, category=None,
@@ -173,6 +174,9 @@ def build() -> list[dict]:
     # Unmatched ROB: no partner details, so order_key must be -2.
     s.emit("fin_trans", "c", 41, after=_trans(5, 10, D3, -20, 1030, "D", "ROB", minutes=41,
                                                replay=1005))
+    # March deposit after an idle February: monthly marts must carry every account's January
+    # closing balance through February, and the as-of date moves to D4.
+    s.emit("fin_trans", "c", 42, after=_trans(9, 10, D4, 70, 1100, "C", "VKLAD", minutes=42))
 
     # Account 20: loan repayments either side of a loan-status update; day 3 stated balance
     # is deliberately wrong by 5.00, which must surface as VARIANCE.
@@ -270,13 +274,13 @@ RECON_ACKS = [
 # Assertions run after `dbt build`. Each query must return exactly the expected rows.
 EXPECTED: dict[str, tuple[str, list[tuple]]] = {
     "transport dedup keeps one row per Kafka coordinate": (
-        "select count(*), count(distinct event_id) from SILVER.STG_CDC_EVENTS", [(36, 36)]),
+        "select count(*), count(distinct event_id) from SILVER.STG_CDC_EVENTS", [(37, 37)]),
     "delete is kept as is_deleted, not dropped": (
         "select transaction_id, is_deleted from GOLD.FACT_TRANSACTION "
         "where transaction_id = 900000002", [(900000002, True)]),
     "every fact row carries its real origin": (
         "select data_origin, count(*) from GOLD.FACT_TRANSACTION group by 1 order by 1",
-        [("czech_original", 8), ("faker_synthetic", 2)]),
+        [("czech_original", 9), ("faker_synthetic", 2)]),
     "account SCD2: two versions, transaction picks the version in force at commit": (
         "select t.transaction_id, a.statement_frequency from GOLD.FACT_TRANSACTION t "
         "join GOLD.DIM_ACCOUNT a on a.account_key = t.account_key "
@@ -293,10 +297,10 @@ EXPECTED: dict[str, tuple[str, list[tuple]]] = {
         "select account_id, business_date, reconciliation_status, balance_variance "
         "from GOLD.FACT_ACCOUNT_BALANCE_DAILY where account_id in (10, 20) order by 1, 2",
         [(10, D1, "NO_COMPARABLE_PREVIOUS_DAY", None), (10, D2, "RECONCILED", 0),
-         (10, D3, "RECONCILED", 0), (20, D1, "NO_COMPARABLE_PREVIOUS_DAY", None),
+         (10, D3, "RECONCILED", 0), (10, D4, "RECONCILED", 0), (20, D1, "NO_COMPARABLE_PREVIOUS_DAY", None),
          (20, D2, "RECONCILED", 0), (20, D3, "VARIANCE", 5)]),
     "balance chain survives the account SCD2 change (one row per account-day)": (
-        "select count(*) from GOLD.FACT_ACCOUNT_BALANCE_DAILY where account_id = 10", [(3,)]),
+        "select count(*) from GOLD.FACT_ACCOUNT_BALANCE_DAILY where account_id = 10", [(4,)]),
     "re-snapshot keeps each transaction's original commit time": (
         "select transaction_id, source_committed_at from GOLD.FACT_TRANSACTION "
         "where transaction_id in (1, 7) order by 1",
@@ -344,4 +348,54 @@ EXPECTED: dict[str, tuple[str, list[tuple]]] = {
     "loan repayment progress": (
         "select payments_made, amount_repaid, amount_outstanding from GOLD.FACT_LOAN",
         [(2, 200, 1000)]),
+    # ---- MARTS (business-ready layer) ------------------------------------------------------
+    "monthly balance: idle February carries January's closing; March opens from it": (
+        "select account_id, month_start, snapshot_date, has_activity, transaction_count, net_amount, "
+        "opening_balance, closing_balance, closing_balance_date, closing_carried_forward "
+        "from MARTS.FCT_ACCOUNT_BALANCE_MONTHLY order by 1, 2",
+        [(10, date(2013, 1, 1), date(2013, 1, 31), True, 5, 1030, 0, 1030, D3, False),
+         (10, date(2013, 2, 1), date(2013, 2, 28), False, 0, 0, 1030, 1030, D3, True),
+         (10, date(2013, 3, 1), D4, True, 1, 70, 1030, 1100, D4, False),
+         (20, date(2013, 1, 1), date(2013, 1, 31), True, 3, 300, 0, 305, D3, False),
+         (20, date(2013, 2, 1), date(2013, 2, 28), False, 0, 0, 305, 305, D3, True),
+         (20, date(2013, 3, 1), D4, False, 0, 0, 305, 305, D3, True),
+         (900000010, date(2013, 1, 1), date(2013, 1, 31), True, 1, 300, 0, 300, D1, False),
+         (900000010, date(2013, 2, 1), date(2013, 2, 28), False, 0, 0, 300, 300, D1, True),
+         (900000010, date(2013, 3, 1), D4, False, 0, 0, 300, 300, D1, True)]),
+    "monthly balance: one snapshot date sums to the accounts' latest balances": (
+        "select snapshot_date, sum(closing_balance) from MARTS.FCT_ACCOUNT_BALANCE_MONTHLY "
+        "where month_start = '2013-03-01' group by 1", [(D4, 1705)]),
+    "loan portfolio: repayments accumulate and arrears follow expected payments": (
+        "select month_start, payments_made_to_date, payments_expected_to_date, payments_behind, "
+        "repaid_to_date, amount_outstanding, is_in_arrears, current_status_code "
+        "from MARTS.MART_LOAN_PORTFOLIO_MONTHLY where month_start >= '2012-12-01' order by 1",
+        [(date(2012, 12, 1), 0, 5, 5, 0, 1200, True, "D"),
+         (date(2013, 1, 1), 2, 6, 4, 200, 1000, True, "D"),
+         (date(2013, 2, 1), 2, 7, 5, 200, 1000, True, "D"),
+         (date(2013, 3, 1), 2, 8, 6, 200, 1000, True, "D")]),
+    "customer 360: balance, activity and loan risk drive segment and risk band": (
+        "select client_id, total_balance, days_since_last_transaction, segment, risk_band "
+        "from MARTS.MART_CUSTOMER_360 order by 1",
+        [(1, 1100, 0, "PREMIUM", "NO_LOAN"), (2, 305, 56, "STANDARD", "HIGH"),
+         (900000001, 300, 58, "INACTIVE", "NO_LOAN")]),
+    "transaction daily mart totals match the fact": (
+        "select (select sum(transaction_count)::int from MARTS.MART_TRANSACTION_DAILY), "
+        "(select sum(net_amount)::int from MARTS.MART_TRANSACTION_DAILY), "
+        "(select count(*) from GOLD.FACT_TRANSACTION where not is_deleted), "
+        "(select sum(amount)::int from GOLD.FACT_TRANSACTION where not is_deleted)",
+        [(10, 1700, 10, 1700)]),
+    "replay run quality: one row per run plus the unexplained-changes row": (
+        "select replay_run_key, run_status, planned_changes, delivered, missing, delivered_pct::float "
+        "from MARTS.MART_REPLAY_RUN_QUALITY order by 1",
+        [(-1, "n/a", 0, 0, 0, None), (1, "completed", 15, 10, 1, 78.57),
+         (2, "interrupted", 1, 0, 0, None), (3, "running", 1, 0, 0, None)]),
+    # ---- Snapshots ---------------------------------------------------------------------------
+    "segment snapshot: first run opens one version per client": (
+        "select client_id, segment, risk_band, dbt_valid_to is null "
+        "from SNAPSHOTS.SNAP_CUSTOMER_SEGMENT order by 1",
+        [(1, "PREMIUM", "NO_LOAN", True), (2, "STANDARD", "HIGH", True),
+         (900000001, "INACTIVE", "NO_LOAN", True)]),
+    "run-quality snapshot: first run opens one version per run": (
+        "select count(*), count_if(dbt_valid_to is null) from SNAPSHOTS.SNAP_REPLAY_RUN_QUALITY",
+        [(4, 4)]),
 }

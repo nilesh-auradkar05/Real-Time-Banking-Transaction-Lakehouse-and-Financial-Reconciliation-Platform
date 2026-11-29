@@ -1,0 +1,139 @@
+table MART_RECONCILIATION_DAILY
+	lineageTag: 7791eb3f-a25d-4d8e-961e-b373dcbddcd8
+
+	measure 'Reconciled %' =
+			VAR Reconciled = SUM ( MART_RECONCILIATION_DAILY[RECONCILED_ACCOUNT_DAYS] )
+			RETURN DIVIDE ( Reconciled, Reconciled + SUM ( MART_RECONCILIATION_DAILY[VARIANCE_ACCOUNT_DAYS] ) )
+		formatString: 0.000%
+		displayFolder: Reconciliation
+		lineageTag: 65226baa-62f9-4332-96c7-038ff140a5c5
+
+	measure 'Variance Account-Days' = SUM ( MART_RECONCILIATION_DAILY[VARIANCE_ACCOUNT_DAYS] )
+		formatString: #,0
+		displayFolder: Reconciliation
+		lineageTag: 84115b9a-4c08-42c7-b931-c5a87e5c0042
+
+	measure 'Unresolved Closing Days' = SUM ( MART_RECONCILIATION_DAILY[AMBIGUOUS_ACCOUNT_DAYS] )
+		formatString: #,0
+		displayFolder: Reconciliation
+		lineageTag: 536785d0-101c-4e55-94e7-d17a011f52e4
+
+	measure 'Absolute Variance' = SUM ( MART_RECONCILIATION_DAILY[TOTAL_ABSOLUTE_VARIANCE] )
+		formatString: #,0.00
+		displayFolder: Reconciliation
+		lineageTag: 79564cc7-8dce-4071-bef3-3aee55da9f6d
+
+	column BUSINESS_DATE
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 48e4908d-ff0d-47bf-901b-8bc953f5fad9
+		summarizeBy: none
+		sourceColumn: BUSINESS_DATE
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column DATE_KEY
+		dataType: double
+		lineageTag: 6babe081-e489-4028-a6a6-506e118a2010
+		summarizeBy: sum
+		sourceColumn: DATE_KEY
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column ACCOUNT_DAYS
+		dataType: double
+		lineageTag: c09f427e-6078-4620-9d0a-4b2b288f28e3
+		summarizeBy: sum
+		sourceColumn: ACCOUNT_DAYS
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column RECONCILED_ACCOUNT_DAYS
+		dataType: double
+		lineageTag: a5fd38ab-8383-4bbd-87d0-cf912b69ff30
+		summarizeBy: sum
+		sourceColumn: RECONCILED_ACCOUNT_DAYS
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column VARIANCE_ACCOUNT_DAYS
+		dataType: double
+		lineageTag: 1329844e-4cb9-4e09-9ce5-688e50f77e6a
+		summarizeBy: sum
+		sourceColumn: VARIANCE_ACCOUNT_DAYS
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column AMBIGUOUS_ACCOUNT_DAYS
+		dataType: double
+		lineageTag: 5d7dd7f9-fb40-4f9a-aa09-f450abd6e8f5
+		summarizeBy: sum
+		sourceColumn: AMBIGUOUS_ACCOUNT_DAYS
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column NO_BASELINE_ACCOUNT_DAYS
+		dataType: double
+		lineageTag: 0b34cc8c-da72-4123-9b6d-552cf87e4c4b
+		summarizeBy: sum
+		sourceColumn: NO_BASELINE_ACCOUNT_DAYS
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column RECONCILED_PCT
+		dataType: double
+		lineageTag: 645fcb0b-8dc5-4ac6-ae04-32384264ab6a
+		summarizeBy: sum
+		sourceColumn: RECONCILED_PCT
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column TOTAL_ABSOLUTE_VARIANCE
+		dataType: double
+		lineageTag: fef56021-0985-4aa9-87d3-3eecb466bb22
+		summarizeBy: sum
+		sourceColumn: TOTAL_ABSOLUTE_VARIANCE
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column NET_CASH_MOVEMENT
+		dataType: double
+		lineageTag: f4abdcc9-59b5-438f-af20-3c9101f34ceb
+		summarizeBy: sum
+		sourceColumn: NET_CASH_MOVEMENT
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition MART_RECONCILIATION_DAILY = m
+		mode: import
+		source =
+				let
+				  Source = Snowflake.Databases("RGPTGVT-DXC99026.snowflakecomputing.com", "BANKING_BI_WH", [Implementation = "2.0"]),
+				  #"Navigation 1" = Source{[Name = "BANKING_LAKEHOUSE", Kind = "Database"]}[Data],
+				  #"Navigation 2" = #"Navigation 1"{[Name = "MARTS", Kind = "Schema"]}[Data],
+				  #"Navigation 3" = #"Navigation 2"{[Name = "MART_RECONCILIATION_DAILY", Kind = "Table"]}[Data]
+				in
+				  #"Navigation 3"
+
+	annotation PBI_ResultType = Table
+
