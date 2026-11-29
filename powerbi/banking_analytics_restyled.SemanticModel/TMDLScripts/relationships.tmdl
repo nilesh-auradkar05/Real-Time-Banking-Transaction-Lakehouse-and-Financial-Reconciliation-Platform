@@ -1,0 +1,17 @@
+createOrReplace
+
+	relationship rel_transactions_date
+		fromColumn: MART_TRANSACTION_DAILY.BUSINESS_DATE
+		toColumn: Calendar.Date
+
+	relationship rel_reconciliation_date
+		fromColumn: MART_RECONCILIATION_DAILY.BUSINESS_DATE
+		toColumn: Calendar.Date
+
+	relationship rel_balances_date
+		fromColumn: FCT_ACCOUNT_BALANCE_MONTHLY.SNAPSHOT_DATE
+		toColumn: Calendar.Date
+
+	relationship rel_loans_date
+		fromColumn: MART_LOAN_PORTFOLIO_MONTHLY.SNAPSHOT_DATE
+		toColumn: Calendar.Date

@@ -1,0 +1,127 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
+  "name": "6106db6eee3227ca167a",
+  "position": {
+    "x": 16,
+    "y": 480,
+    "z": 9000,
+    "height": 232,
+    "width": 1248,
+    "tabOrder": 8000
+  },
+  "visual": {
+    "visualType": "pivotTable",
+    "query": {
+      "queryState": {
+        "Columns": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "MART_LOAN_PORTFOLIO_MONTHLY"
+                    }
+                  },
+                  "Property": "BRANCH_REGION"
+                }
+              },
+              "queryRef": "MART_LOAN_PORTFOLIO_MONTHLY.BRANCH_REGION",
+              "nativeQueryRef": "BRANCH_REGION",
+              "active": true,
+              "displayName": "Region"
+            }
+          ]
+        },
+        "Rows": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "MART_LOAN_PORTFOLIO_MONTHLY"
+                    }
+                  },
+                  "Property": "CURRENT_STATUS_NAME"
+                }
+              },
+              "queryRef": "MART_LOAN_PORTFOLIO_MONTHLY.CURRENT_STATUS_NAME",
+              "nativeQueryRef": "CURRENT_STATUS_NAME",
+              "active": true,
+              "displayName": "Status"
+            }
+          ]
+        },
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "MART_LOAN_PORTFOLIO_MONTHLY"
+                    }
+                  },
+                  "Property": "Loans"
+                }
+              },
+              "queryRef": "MART_LOAN_PORTFOLIO_MONTHLY.Loans",
+              "nativeQueryRef": "Loans"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "MART_LOAN_PORTFOLIO_MONTHLY"
+                    }
+                  },
+                  "Property": "Outstanding"
+                }
+              },
+              "queryRef": "MART_LOAN_PORTFOLIO_MONTHLY.Outstanding",
+              "nativeQueryRef": "Outstanding"
+            }
+          ]
+        }
+      }
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Loans and outstanding balance by status and region'"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "subTitle": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

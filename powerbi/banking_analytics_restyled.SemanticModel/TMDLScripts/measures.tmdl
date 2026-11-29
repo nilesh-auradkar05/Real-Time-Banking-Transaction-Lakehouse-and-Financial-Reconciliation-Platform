@@ -1,0 +1,199 @@
+createOrReplace
+
+	ref table MART_TRANSACTION_DAILY
+
+		measure Transactions = SUM ( MART_TRANSACTION_DAILY[TRANSACTION_COUNT] )
+			formatString: #,0
+			displayFolder: Ledger
+
+		measure 'Credit Amount' = SUM ( MART_TRANSACTION_DAILY[CREDIT_AMOUNT] )
+			formatString: #,0.00
+			displayFolder: Ledger
+
+		measure 'Debit Amount' = -SUM ( MART_TRANSACTION_DAILY[DEBIT_AMOUNT] )
+			formatString: #,0.00
+			displayFolder: Ledger
+
+		measure 'Net Cash Flow' = SUM ( MART_TRANSACTION_DAILY[NET_AMOUNT] )
+			formatString: #,0.00
+			displayFolder: Ledger
+
+		measure 'Late Arrival %' = DIVIDE ( SUM ( MART_TRANSACTION_DAILY[LATE_ARRIVING_COUNT] ), [Transactions] )
+			formatString: 0.00%
+			displayFolder: Ledger
+
+		measure 'Transactions YoY %' =
+				VAR LatestYear = MAX ( 'Calendar'[Year] )
+				VAR ThisYear = CALCULATE ( [Transactions], 'Calendar'[Year] = LatestYear )
+				VAR PriorYear = CALCULATE ( [Transactions], 'Calendar'[Year] = LatestYear - 1 )
+				RETURN DIVIDE ( ThisYear - PriorYear, PriorYear )
+			formatString: 0.0%
+			displayFolder: Ledger
+
+	ref table FCT_ACCOUNT_BALANCE_MONTHLY
+
+		measure 'Total Balance' =
+				VAR LastSnapshot = MAX ( FCT_ACCOUNT_BALANCE_MONTHLY[SNAPSHOT_DATE] )
+				RETURN CALCULATE ( SUM ( FCT_ACCOUNT_BALANCE_MONTHLY[CLOSING_BALANCE] ), FCT_ACCOUNT_BALANCE_MONTHLY[SNAPSHOT_DATE] = LastSnapshot )
+			formatString: #,0.00
+			displayFolder: Balances
+
+		measure Accounts =
+				VAR LastSnapshot = MAX ( FCT_ACCOUNT_BALANCE_MONTHLY[SNAPSHOT_DATE] )
+				RETURN CALCULATE ( DISTINCTCOUNT ( FCT_ACCOUNT_BALANCE_MONTHLY[ACCOUNT_ID] ), FCT_ACCOUNT_BALANCE_MONTHLY[SNAPSHOT_DATE] = LastSnapshot )
+			formatString: #,0
+			displayFolder: Balances
+
+		measure 'Average Balance' = DIVIDE ( [Total Balance], [Accounts] )
+			formatString: #,0.00
+			displayFolder: Balances
+
+		measure 'Active Account %' =
+				VAR LastSnapshot = MAX ( FCT_ACCOUNT_BALANCE_MONTHLY[SNAPSHOT_DATE] )
+				VAR Active = CALCULATE ( DISTINCTCOUNT ( FCT_ACCOUNT_BALANCE_MONTHLY[ACCOUNT_ID] ), FCT_ACCOUNT_BALANCE_MONTHLY[SNAPSHOT_DATE] = LastSnapshot, FCT_ACCOUNT_BALANCE_MONTHLY[HAS_ACTIVITY] = TRUE () )
+				RETURN DIVIDE ( Active, [Accounts] )
+			formatString: 0.0%
+			displayFolder: Balances
+
+	ref table MART_RECONCILIATION_DAILY
+
+		measure 'Reconciled %' =
+				VAR Reconciled = SUM ( MART_RECONCILIATION_DAILY[RECONCILED_ACCOUNT_DAYS] )
+				RETURN DIVIDE ( Reconciled, Reconciled + SUM ( MART_RECONCILIATION_DAILY[VARIANCE_ACCOUNT_DAYS] ) )
+			formatString: 0.000%
+			displayFolder: Reconciliation
+
+		measure 'Variance Account-Days' = SUM ( MART_RECONCILIATION_DAILY[VARIANCE_ACCOUNT_DAYS] )
+			formatString: #,0
+			displayFolder: Reconciliation
+
+		measure 'Unresolved Closing Days' = SUM ( MART_RECONCILIATION_DAILY[AMBIGUOUS_ACCOUNT_DAYS] )
+			formatString: #,0
+			displayFolder: Reconciliation
+
+		measure 'Absolute Variance' = SUM ( MART_RECONCILIATION_DAILY[TOTAL_ABSOLUTE_VARIANCE] )
+			formatString: #,0.00
+			displayFolder: Reconciliation
+
+	ref table MART_LOAN_PORTFOLIO_MONTHLY
+
+		measure Loans =
+				VAR LastSnapshot = MAX ( MART_LOAN_PORTFOLIO_MONTHLY[SNAPSHOT_DATE] )
+				RETURN CALCULATE ( DISTINCTCOUNT ( MART_LOAN_PORTFOLIO_MONTHLY[LOAN_ID] ), MART_LOAN_PORTFOLIO_MONTHLY[SNAPSHOT_DATE] = LastSnapshot )
+			formatString: #,0
+			displayFolder: Loans
+
+		measure 'Principal Granted' =
+				VAR LastSnapshot = MAX ( MART_LOAN_PORTFOLIO_MONTHLY[SNAPSHOT_DATE] )
+				RETURN CALCULATE ( SUM ( MART_LOAN_PORTFOLIO_MONTHLY[LOAN_AMOUNT] ), MART_LOAN_PORTFOLIO_MONTHLY[SNAPSHOT_DATE] = LastSnapshot )
+			formatString: #,0.00
+			displayFolder: Loans
+
+		measure Outstanding =
+				VAR LastSnapshot = MAX ( MART_LOAN_PORTFOLIO_MONTHLY[SNAPSHOT_DATE] )
+				RETURN CALCULATE ( SUM ( MART_LOAN_PORTFOLIO_MONTHLY[AMOUNT_OUTSTANDING] ), MART_LOAN_PORTFOLIO_MONTHLY[SNAPSHOT_DATE] = LastSnapshot )
+			formatString: #,0.00
+			displayFolder: Loans
+
+		measure Repaid = SUM ( MART_LOAN_PORTFOLIO_MONTHLY[REPAID_IN_MONTH] )
+			formatString: #,0.00
+			displayFolder: Loans
+
+		measure 'Repayment Progress %' =
+				VAR LastSnapshot = MAX ( MART_LOAN_PORTFOLIO_MONTHLY[SNAPSHOT_DATE] )
+				RETURN DIVIDE ( CALCULATE ( SUM ( MART_LOAN_PORTFOLIO_MONTHLY[REPAID_TO_DATE] ), MART_LOAN_PORTFOLIO_MONTHLY[SNAPSHOT_DATE] = LastSnapshot ), [Principal Granted] )
+			formatString: 0.0%
+			displayFolder: Loans
+
+		measure 'Loans in Arrears' =
+				VAR LastSnapshot = MAX ( MART_LOAN_PORTFOLIO_MONTHLY[SNAPSHOT_DATE] )
+				RETURN CALCULATE ( DISTINCTCOUNT ( MART_LOAN_PORTFOLIO_MONTHLY[LOAN_ID] ), MART_LOAN_PORTFOLIO_MONTHLY[SNAPSHOT_DATE] = LastSnapshot, MART_LOAN_PORTFOLIO_MONTHLY[IS_IN_ARREARS] = TRUE () )
+			formatString: #,0
+			displayFolder: Loans
+
+		measure 'Arrears Rate' = DIVIDE ( [Loans in Arrears], [Loans] )
+			formatString: 0.0%
+			displayFolder: Loans
+
+		measure 'Problem Loan Rate' =
+				VAR LastSnapshot = MAX ( MART_LOAN_PORTFOLIO_MONTHLY[SNAPSHOT_DATE] )
+				VAR Problem = CALCULATE ( DISTINCTCOUNT ( MART_LOAN_PORTFOLIO_MONTHLY[LOAN_ID] ), MART_LOAN_PORTFOLIO_MONTHLY[SNAPSHOT_DATE] = LastSnapshot, MART_LOAN_PORTFOLIO_MONTHLY[CURRENT_IS_PROBLEM] = TRUE () )
+				RETURN DIVIDE ( Problem, [Loans] )
+			formatString: 0.0%
+			displayFolder: Loans
+
+	ref table MART_CUSTOMER_360
+
+		measure Clients = COUNTROWS ( MART_CUSTOMER_360 )
+			formatString: #,0
+			displayFolder: Customers
+
+		measure 'Customer Balance' = SUM ( MART_CUSTOMER_360[TOTAL_BALANCE] )
+			formatString: #,0.00
+			displayFolder: Customers
+
+		measure 'Premium Client %' = DIVIDE ( CALCULATE ( [Clients], MART_CUSTOMER_360[SEGMENT] = "PREMIUM" ), [Clients] )
+			formatString: 0.0%
+			displayFolder: Customers
+
+		measure 'Inactive Client %' = DIVIDE ( CALCULATE ( [Clients], MART_CUSTOMER_360[SEGMENT] = "INACTIVE" ), [Clients] )
+			formatString: 0.0%
+			displayFolder: Customers
+
+		measure 'High Risk Clients' = CALCULATE ( [Clients], MART_CUSTOMER_360[RISK_BAND] = "HIGH" )
+			formatString: #,0
+			displayFolder: Customers
+
+	ref table MART_REPLAY_RUN_QUALITY
+
+		measure 'Replay Runs' = CALCULATE ( COUNTROWS ( MART_REPLAY_RUN_QUALITY ), MART_REPLAY_RUN_QUALITY[REPLAY_RUN_KEY] <> -1 )
+			formatString: #,0
+			displayFolder: Pipeline quality
+
+		measure 'Changes Committed' = SUM ( MART_REPLAY_RUN_QUALITY[COMMITTED_CHANGES] )
+			formatString: #,0
+			displayFolder: Pipeline quality
+
+		measure 'Delivered %' =
+				VAR Delivered = SUM ( MART_REPLAY_RUN_QUALITY[DELIVERED] ) + SUM ( MART_REPLAY_RUN_QUALITY[DUPLICATE_DELIVERED] )
+				VAR Judged = Delivered + SUM ( MART_REPLAY_RUN_QUALITY[MISSING] ) + SUM ( MART_REPLAY_RUN_QUALITY[MISSING_ACKNOWLEDGED] ) + SUM ( MART_REPLAY_RUN_QUALITY[RECOVERED_BY_SNAPSHOT] )
+				RETURN DIVIDE ( Delivered, Judged )
+			formatString: 0.00%
+			displayFolder: Pipeline quality
+
+		measure 'Missing Changes' = SUM ( MART_REPLAY_RUN_QUALITY[MISSING] )
+			formatString: #,0
+			displayFolder: Pipeline quality
+
+		measure 'Unexpected Changes' = SUM ( MART_REPLAY_RUN_QUALITY[UNEXPECTED_CHANGES] )
+			formatString: #,0
+			displayFolder: Pipeline quality
+
+		measure 'Latest p95 End-to-End (s)' =
+				VAR LastStart = CALCULATE ( MAX ( MART_REPLAY_RUN_QUALITY[STARTED_AT_UTC] ), MART_REPLAY_RUN_QUALITY[REPLAY_RUN_KEY] <> -1 )
+				RETURN CALCULATE ( MAX ( MART_REPLAY_RUN_QUALITY[P95_END_TO_END_SECONDS] ), MART_REPLAY_RUN_QUALITY[STARTED_AT_UTC] = LastStart )
+			formatString: #,0.0
+			displayFolder: Pipeline quality
+
+		measure 'Peak Throughput (changes/s)' = MAX ( MART_REPLAY_RUN_QUALITY[COMMITTED_CHANGES_PER_SECOND] )
+			formatString: #,0
+			displayFolder: Pipeline quality
+
+	ref table RECON_RUN
+
+		measure 'Latest Recon Status' =
+				VAR LastRun = MAX ( RECON_RUN[RECON_RUN_ID] )
+				RETURN CALCULATE ( MAX ( RECON_RUN[STATUS] ), RECON_RUN[RECON_RUN_ID] = LastRun )
+			displayFolder: Pipeline quality
+
+		measure 'Accounts Checked' =
+				VAR LastRun = MAX ( RECON_RUN[RECON_RUN_ID] )
+				RETURN CALCULATE ( MAX ( RECON_RUN[ACCOUNTS_CHECKED] ), RECON_RUN[RECON_RUN_ID] = LastRun )
+			formatString: #,0
+			displayFolder: Pipeline quality
+
+		measure 'Accounts Mismatched' =
+				VAR LastRun = MAX ( RECON_RUN[RECON_RUN_ID] )
+				RETURN CALCULATE ( MAX ( RECON_RUN[ACCOUNTS_MISMATCHED] ), RECON_RUN[RECON_RUN_ID] = LastRun )
+			formatString: #,0
+			displayFolder: Pipeline quality

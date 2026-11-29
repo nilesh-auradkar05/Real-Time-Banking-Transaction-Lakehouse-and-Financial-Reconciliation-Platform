@@ -1,0 +1,216 @@
+table MART_TRANSACTION_DAILY
+	lineageTag: ea60dd33-0fd4-4620-b1a8-fd1515705946
+
+	measure Transactions = SUM ( MART_TRANSACTION_DAILY[TRANSACTION_COUNT] )
+		formatString: #,0
+		displayFolder: Ledger
+		lineageTag: 8983f581-7c04-4dda-a075-d84e0c100e9c
+
+	measure 'Credit Amount' = SUM ( MART_TRANSACTION_DAILY[CREDIT_AMOUNT] )
+		formatString: #,0.00
+		displayFolder: Ledger
+		lineageTag: 19dd7d62-bf14-4797-ab50-f68c5e151812
+
+	measure 'Debit Amount' = -SUM ( MART_TRANSACTION_DAILY[DEBIT_AMOUNT] )
+		formatString: #,0.00
+		displayFolder: Ledger
+		lineageTag: 730e6a67-d6a4-4436-91d2-c90fa64b6dfb
+
+	measure 'Net Cash Flow' = SUM ( MART_TRANSACTION_DAILY[NET_AMOUNT] )
+		formatString: #,0.00
+		displayFolder: Ledger
+		lineageTag: 91eb504f-c77f-49c3-b857-76c921082031
+
+	measure 'Late Arrival %' = DIVIDE ( SUM ( MART_TRANSACTION_DAILY[LATE_ARRIVING_COUNT] ), [Transactions] )
+		formatString: 0.00%
+		displayFolder: Ledger
+		lineageTag: ef35c8f4-235f-472d-a3a9-d0a2c803b3fd
+
+	measure 'Transactions YoY %' =
+			VAR LatestYear = MAX ( 'Calendar'[Year] )
+			VAR ThisYear = CALCULATE ( [Transactions], 'Calendar'[Year] = LatestYear )
+			VAR PriorYear = CALCULATE ( [Transactions], 'Calendar'[Year] = LatestYear - 1 )
+			RETURN DIVIDE ( ThisYear - PriorYear, PriorYear )
+		formatString: 0.0%
+		displayFolder: Ledger
+		lineageTag: f065d62d-ff09-4024-9103-39b0d4f90578
+
+	measure 'Transaction Share %' =
+			
+			DIVIDE ( [Transactions], CALCULATE ( [Transactions], ALL ( MART_TRANSACTION_DAILY[DATA_ORIGIN] ) ) )
+		lineageTag: e7f77254-6d7f-468a-80d4-c749b2d08945
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column BUSINESS_DATE
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 2c301325-9479-4321-997f-c8f19c382155
+		summarizeBy: none
+		sourceColumn: BUSINESS_DATE
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column DATE_KEY
+		dataType: double
+		lineageTag: 7f9d4863-d4d1-4e25-80f0-1e17e2bbd62f
+		summarizeBy: sum
+		sourceColumn: DATE_KEY
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column DATA_ORIGIN
+		dataType: string
+		lineageTag: 45732636-a57c-4158-a793-50d2b033e9d9
+		summarizeBy: none
+		sourceColumn: DATA_ORIGIN
+
+		annotation SummarizationSetBy = Automatic
+
+	column DIRECTION
+		dataType: string
+		lineageTag: 9bcc6b9d-bbb5-4045-86df-5099bf0038f3
+		summarizeBy: none
+		sourceColumn: DIRECTION
+
+		annotation SummarizationSetBy = Automatic
+
+	column TYPE_CODE
+		dataType: string
+		lineageTag: c6734ea6-080e-4666-a8f3-aa054303a619
+		summarizeBy: none
+		sourceColumn: TYPE_CODE
+
+		annotation SummarizationSetBy = Automatic
+
+	column OPERATION_CODE
+		dataType: string
+		lineageTag: 6af608b1-623d-4a79-bf12-c52c8582badb
+		summarizeBy: none
+		sourceColumn: OPERATION_CODE
+
+		annotation SummarizationSetBy = Automatic
+
+	column CATEGORY_CODE
+		dataType: string
+		lineageTag: 8e9a11be-77dd-4ecb-b151-89d8678c7bad
+		summarizeBy: none
+		sourceColumn: CATEGORY_CODE
+
+		annotation SummarizationSetBy = Automatic
+
+	column BRANCH_REGION
+		dataType: string
+		lineageTag: 1b7dce1b-2edd-419d-8473-5b17ef13f020
+		summarizeBy: none
+		sourceColumn: BRANCH_REGION
+
+		annotation SummarizationSetBy = Automatic
+
+	column TRANSACTION_COUNT
+		dataType: double
+		lineageTag: 1b945f9c-9e2b-493f-b221-b91fe6b593a4
+		summarizeBy: sum
+		sourceColumn: TRANSACTION_COUNT
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column ACTIVE_ACCOUNTS
+		dataType: double
+		lineageTag: 8e244f3d-0940-4a16-b594-a7144cd20120
+		summarizeBy: sum
+		sourceColumn: ACTIVE_ACCOUNTS
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column CREDIT_AMOUNT
+		dataType: double
+		lineageTag: 677dc949-2c6e-45b7-a79f-05271e3318b0
+		summarizeBy: sum
+		sourceColumn: CREDIT_AMOUNT
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column DEBIT_AMOUNT
+		dataType: double
+		lineageTag: 2d550317-138c-4bd8-b072-9f436dfbe807
+		summarizeBy: sum
+		sourceColumn: DEBIT_AMOUNT
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column NET_AMOUNT
+		dataType: double
+		lineageTag: 96a75a1e-f357-45c4-9f13-5364cbd438c0
+		summarizeBy: sum
+		sourceColumn: NET_AMOUNT
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column LATE_ARRIVING_COUNT
+		dataType: double
+		lineageTag: a96b22de-ade0-4edb-b47a-d883381bb8a7
+		summarizeBy: sum
+		sourceColumn: LATE_ARRIVING_COUNT
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column Operation =
+			
+			SWITCH (
+			    TRIM ( MART_TRANSACTION_DAILY[OPERATION_CODE] ),
+			    "CIC", "Cash deposit",
+			    "COB", "Collection from another bank",
+			    "WIC", "Cash withdrawal",
+			    "ROB", "Remittance to another bank",
+			    "CCW", "Card withdrawal",
+			    "UNKNOWN", "Interest credited",
+			    MART_TRANSACTION_DAILY[OPERATION_CODE]
+			)
+		lineageTag: 040bad75-79b5-4f90-81a9-7b2ee79f398c
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column Origin =
+			
+			SWITCH (
+			    MART_TRANSACTION_DAILY[DATA_ORIGIN],
+			    "czech_original", "Czech history",
+			    "faker_synthetic", "Faker synthetic",
+			    MART_TRANSACTION_DAILY[DATA_ORIGIN]
+			)
+		lineageTag: 8195862f-59c6-4e32-bc50-bf89a34bc63d
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	partition MART_TRANSACTION_DAILY = m
+		mode: import
+		source =
+				let
+				  Source = Snowflake.Databases("RGPTGVT-DXC99026.snowflakecomputing.com", "BANKING_BI_WH", [Implementation = "2.0"]),
+				  #"Navigation 1" = Source{[Name = "BANKING_LAKEHOUSE", Kind = "Database"]}[Data],
+				  #"Navigation 2" = #"Navigation 1"{[Name = "MARTS", Kind = "Schema"]}[Data],
+				  #"Navigation 3" = #"Navigation 2"{[Name = "MART_TRANSACTION_DAILY", Kind = "Table"]}[Data]
+				in
+				  #"Navigation 3"
+
+	annotation PBI_ResultType = Table
+

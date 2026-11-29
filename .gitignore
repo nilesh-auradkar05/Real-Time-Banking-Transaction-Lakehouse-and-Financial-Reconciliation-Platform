@@ -16,6 +16,7 @@ kafka-debezium/.env
 Master_Bullet_Bank_2026-11-02-2.md
 
 # Folders
+.snowflake/
 dataset/
 .dbt/
 kafka-backup/

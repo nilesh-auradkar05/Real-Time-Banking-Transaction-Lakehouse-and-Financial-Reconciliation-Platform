@@ -37,7 +37,8 @@ dbt project that turns landed Debezium envelopes in `RAW.CDC_EVENTS` into the Cz
 CI covers the first snapshot run only (see `ci/README.md`). Check the MERGE path on Snowflake once:
 
 ```bash
-dbt snapshot --project-dir banking_dbt --profiles-dir banking_dbt/profiles   # unchanged data
+uv run dotenv -f snowflake/.env run -- \
+  dbt snapshot --project-dir banking_dbt --profiles-dir banking_dbt/profiles   # unchanged data
 ```
 ```sql
 -- Expect 0: an unchanged re-run must not open a second version.
@@ -49,8 +50,11 @@ SELECT COUNT(*) FROM (
 ## Run
 
 ```bash
-# Snowflake: credentials from the environment (see profiles/profiles.yml)
-dbt build --project-dir banking_dbt --profiles-dir banking_dbt/profiles
+# Snowflake: dbt reads credentials from the environment, never from .env files.
+# dotenv loads snowflake/.env literally, as Compose does; `source` would expand a `$` in a password.
+# uv runs the project's dbt-core 1.10, the version Airflow and CI use.
+uv run dotenv -f snowflake/.env run -- \
+  dbt build --project-dir banking_dbt --profiles-dir banking_dbt/profiles
 
 # No credentials: build and check on the fakesnow emulator, as CI does
 uv run python ci/run_dbt_emulator.py

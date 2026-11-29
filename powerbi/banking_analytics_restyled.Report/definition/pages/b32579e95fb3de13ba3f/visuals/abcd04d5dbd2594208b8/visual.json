@@ -1,0 +1,159 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
+  "name": "abcd04d5dbd2594208b8",
+  "position": {
+    "x": 832,
+    "y": 216,
+    "z": 6000,
+    "height": 256,
+    "width": 432,
+    "tabOrder": 5000
+  },
+  "visual": {
+    "visualType": "pivotTable",
+    "query": {
+      "queryState": {
+        "Columns": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "MART_CUSTOMER_360"
+                    }
+                  },
+                  "Property": "RISK_BAND"
+                }
+              },
+              "queryRef": "MART_CUSTOMER_360.RISK_BAND",
+              "nativeQueryRef": "RISK_BAND",
+              "active": true,
+              "displayName": "Risk band"
+            }
+          ]
+        },
+        "Rows": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "MART_CUSTOMER_360"
+                    }
+                  },
+                  "Property": "SEGMENT"
+                }
+              },
+              "queryRef": "MART_CUSTOMER_360.SEGMENT",
+              "nativeQueryRef": "SEGMENT",
+              "active": true,
+              "displayName": "Segment"
+            }
+          ]
+        },
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "MART_CUSTOMER_360"
+                    }
+                  },
+                  "Property": "Clients"
+                }
+              },
+              "queryRef": "MART_CUSTOMER_360.Clients",
+              "nativeQueryRef": "Clients"
+            }
+          ]
+        }
+      }
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Clients by segment and risk band'"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "subTitle": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  },
+  "filterConfig": {
+    "filters": [
+      {
+        "name": "c3c0744117c68f57d21d",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "MART_CUSTOMER_360"
+              }
+            },
+            "Property": "RISK_BAND"
+          }
+        },
+        "type": "Categorical"
+      },
+      {
+        "name": "be3f3a1d27f4f6a277e5",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "MART_CUSTOMER_360"
+              }
+            },
+            "Property": "SEGMENT"
+          }
+        },
+        "type": "Categorical"
+      },
+      {
+        "name": "eb9fea529db645039591",
+        "field": {
+          "Measure": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "MART_CUSTOMER_360"
+              }
+            },
+            "Property": "Clients"
+          }
+        },
+        "type": "Advanced"
+      }
+    ]
+  }
+}

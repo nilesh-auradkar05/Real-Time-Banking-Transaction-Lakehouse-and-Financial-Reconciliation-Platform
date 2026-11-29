@@ -1,0 +1,270 @@
+table FCT_ACCOUNT_BALANCE_MONTHLY
+	lineageTag: af13122f-af1e-4fc6-ad93-3d9a263aff98
+
+	measure 'Total Balance' =
+			VAR LastSnapshot = MAX ( FCT_ACCOUNT_BALANCE_MONTHLY[SNAPSHOT_DATE] )
+			RETURN CALCULATE ( SUM ( FCT_ACCOUNT_BALANCE_MONTHLY[CLOSING_BALANCE] ), FCT_ACCOUNT_BALANCE_MONTHLY[SNAPSHOT_DATE] = LastSnapshot )
+		formatString: #,0.00
+		displayFolder: Balances
+		lineageTag: 20cb9700-0dfc-4030-9225-ac7b80ac852a
+
+	measure Accounts =
+			VAR LastSnapshot = MAX ( FCT_ACCOUNT_BALANCE_MONTHLY[SNAPSHOT_DATE] )
+			RETURN CALCULATE ( DISTINCTCOUNT ( FCT_ACCOUNT_BALANCE_MONTHLY[ACCOUNT_ID] ), FCT_ACCOUNT_BALANCE_MONTHLY[SNAPSHOT_DATE] = LastSnapshot )
+		formatString: #,0
+		displayFolder: Balances
+		lineageTag: ca125f61-a318-4e92-887f-479697192d31
+
+	measure 'Average Balance' = DIVIDE ( [Total Balance], [Accounts] )
+		formatString: #,0.00
+		displayFolder: Balances
+		lineageTag: 60be4f99-97e8-4997-b0f9-d80cbca5a3bc
+
+	measure 'Active Account %' =
+			VAR LastSnapshot = MAX ( FCT_ACCOUNT_BALANCE_MONTHLY[SNAPSHOT_DATE] )
+			VAR Active = CALCULATE ( DISTINCTCOUNT ( FCT_ACCOUNT_BALANCE_MONTHLY[ACCOUNT_ID] ), FCT_ACCOUNT_BALANCE_MONTHLY[SNAPSHOT_DATE] = LastSnapshot, FCT_ACCOUNT_BALANCE_MONTHLY[HAS_ACTIVITY] = TRUE () )
+			RETURN DIVIDE ( Active, [Accounts] )
+		formatString: 0.0%
+		displayFolder: Balances
+		lineageTag: 6b8a8bde-1132-4032-8dba-2e43c3e2a85e
+
+	column ACCOUNT_ID
+		dataType: double
+		lineageTag: 30d129a3-4f78-4637-b00f-1df24517594e
+		summarizeBy: count
+		sourceColumn: ACCOUNT_ID
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column MONTH_START
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 4915bd39-53aa-4d75-b3fd-0a3a8f6027be
+		summarizeBy: none
+		sourceColumn: MONTH_START
+
+		variation Variation
+			isDefault
+			relationship: 81bd68b9-155f-4352-b291-c7564bf2440d
+			defaultHierarchy: LocalDateTable_832690dd-65a0-41c9-800f-8094cedf7cd0.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column SNAPSHOT_DATE
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: b8a80ce5-7832-4912-8fb7-1f6aad848f43
+		summarizeBy: none
+		sourceColumn: SNAPSHOT_DATE
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column SNAPSHOT_DATE_KEY
+		dataType: double
+		lineageTag: e50fe3c3-b624-4a2e-9693-416099b12929
+		summarizeBy: sum
+		sourceColumn: SNAPSHOT_DATE_KEY
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column ACCOUNT_KEY
+		dataType: double
+		lineageTag: b7c3acbe-51df-49a0-bf61-a70ac80505a6
+		summarizeBy: sum
+		sourceColumn: ACCOUNT_KEY
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column OWNER_CLIENT_KEY
+		dataType: double
+		lineageTag: 99b59260-f027-4085-8bdf-b3d900a46f3b
+		summarizeBy: sum
+		sourceColumn: OWNER_CLIENT_KEY
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column BRANCH_DISTRICT_KEY
+		dataType: double
+		lineageTag: db62a80e-6cfb-4998-bdc1-330fb2151d7d
+		summarizeBy: sum
+		sourceColumn: BRANCH_DISTRICT_KEY
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column BRANCH_REGION
+		dataType: string
+		lineageTag: 60b21762-e61b-45bd-856d-6941d09ea3bb
+		summarizeBy: none
+		sourceColumn: BRANCH_REGION
+
+		annotation SummarizationSetBy = Automatic
+
+	column DATA_ORIGIN_KEY
+		dataType: double
+		lineageTag: cefeb7a5-3494-4909-a67e-50281308b7f2
+		summarizeBy: sum
+		sourceColumn: DATA_ORIGIN_KEY
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column DATA_ORIGIN
+		dataType: string
+		lineageTag: 055a493c-7820-4c1b-b788-c1c3aed1b275
+		summarizeBy: none
+		sourceColumn: DATA_ORIGIN
+
+		annotation SummarizationSetBy = Automatic
+
+	column HAS_ACTIVITY
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 0bc460d8-df67-4fee-a9e3-869f55afcb15
+		summarizeBy: none
+		sourceColumn: HAS_ACTIVITY
+
+		annotation SummarizationSetBy = Automatic
+
+	column TRANSACTION_COUNT
+		dataType: double
+		lineageTag: 4095d8f6-d87d-40e2-9e01-163851e09d7b
+		summarizeBy: sum
+		sourceColumn: TRANSACTION_COUNT
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column CREDIT_AMOUNT
+		dataType: double
+		lineageTag: c89efc08-0430-4386-bbae-c9027e98fdf7
+		summarizeBy: sum
+		sourceColumn: CREDIT_AMOUNT
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column DEBIT_AMOUNT
+		dataType: double
+		lineageTag: f9b03c11-5629-44bd-9c6d-629458c0a9f1
+		summarizeBy: sum
+		sourceColumn: DEBIT_AMOUNT
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column NET_AMOUNT
+		dataType: double
+		lineageTag: 2dbeb4ac-36db-4b5a-a45c-c1b16c35600f
+		summarizeBy: sum
+		sourceColumn: NET_AMOUNT
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column OPENING_BALANCE
+		dataType: double
+		lineageTag: b04cd82e-bf9d-4662-ba23-1cb75f58396e
+		summarizeBy: sum
+		sourceColumn: OPENING_BALANCE
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column CLOSING_BALANCE
+		dataType: double
+		lineageTag: 235b2b8a-b035-44eb-8e1b-a60457911f1c
+		summarizeBy: sum
+		sourceColumn: CLOSING_BALANCE
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column CLOSING_BALANCE_DATE
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 6e0ff0e6-1280-46de-9704-c068dd68be74
+		summarizeBy: none
+		sourceColumn: CLOSING_BALANCE_DATE
+
+		variation Variation
+			isDefault
+			relationship: 9e64b77f-4f4c-4dac-a548-9d50f87f514a
+			defaultHierarchy: LocalDateTable_d5011e28-729f-4bed-933e-ca8083eeef12.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column CLOSING_CARRIED_FORWARD
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: c2047d54-7216-48a3-a71b-40f5c4baaadd
+		summarizeBy: none
+		sourceColumn: CLOSING_CARRIED_FORWARD
+
+		annotation SummarizationSetBy = Automatic
+
+	column RECONCILED_DAYS
+		dataType: double
+		lineageTag: 9cc5cf3a-75bc-48ca-a8c2-ba3b2a1e0b48
+		summarizeBy: sum
+		sourceColumn: RECONCILED_DAYS
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column VARIANCE_DAYS
+		dataType: double
+		lineageTag: d72a1929-50c7-4e4d-9264-e3e2f0c1b517
+		summarizeBy: sum
+		sourceColumn: VARIANCE_DAYS
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column AMBIGUOUS_DAYS
+		dataType: double
+		lineageTag: 6cabc091-ddeb-40b6-9160-97046d4da733
+		summarizeBy: sum
+		sourceColumn: AMBIGUOUS_DAYS
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition FCT_ACCOUNT_BALANCE_MONTHLY = m
+		mode: import
+		source =
+				let
+				  Source = Snowflake.Databases("RGPTGVT-DXC99026.snowflakecomputing.com", "BANKING_BI_WH", [Implementation = "2.0"]),
+				  #"Navigation 1" = Source{[Name = "BANKING_LAKEHOUSE", Kind = "Database"]}[Data],
+				  #"Navigation 2" = #"Navigation 1"{[Name = "MARTS", Kind = "Schema"]}[Data],
+				  #"Navigation 3" = #"Navigation 2"{[Name = "FCT_ACCOUNT_BALANCE_MONTHLY", Kind = "Table"]}[Data]
+				in
+				  #"Navigation 3"
+
+	annotation PBI_ResultType = Table
+

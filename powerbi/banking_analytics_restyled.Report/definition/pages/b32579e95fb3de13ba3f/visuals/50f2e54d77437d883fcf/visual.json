@@ -1,0 +1,91 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
+  "name": "50f2e54d77437d883fcf",
+  "position": {
+    "x": 240,
+    "y": 120,
+    "z": 2000,
+    "height": 88.000000000000014,
+    "width": 280,
+    "tabOrder": 1000
+  },
+  "visual": {
+    "visualType": "cardVisual",
+    "query": {
+      "queryState": {
+        "Data": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "MART_CUSTOMER_360"
+                    }
+                  },
+                  "Property": "Customer Balance"
+                }
+              },
+              "queryRef": "MART_CUSTOMER_360.Customer Balance",
+              "nativeQueryRef": "Customer Balance",
+              "displayName": "Customer balance",
+              "format": "#,0.00 \"Kč\";-#,0.00 \"Kč\";#,0.00 \"Kč\""
+            }
+          ]
+        }
+      }
+    },
+    "objects": {
+      "value": [
+        {
+          "properties": {
+            "labelDisplayUnits": {
+              "expr": {
+                "Literal": {
+                  "Value": "1D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "MART_CUSTOMER_360.Customer Balance"
+          }
+        }
+      ]
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  },
+  "filterConfig": {
+    "filters": [
+      {
+        "name": "0cd8023df77295bb8694",
+        "field": {
+          "Measure": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "MART_CUSTOMER_360"
+              }
+            },
+            "Property": "Customer Balance"
+          }
+        },
+        "type": "Advanced"
+      }
+    ]
+  }
+}

@@ -1,0 +1,59 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/page/2.1.0/schema.json",
+  "name": "8611a1219aefdb73525c",
+  "displayName": "Transaction Ledger",
+  "displayOption": "FitToPage",
+  "height": 794,
+  "width": 1420,
+  "objects": {
+    "displayArea": [
+      {
+        "properties": {
+          "verticalAlignment": {
+            "expr": {
+              "Literal": {
+                "Value": "'Top'"
+              }
+            }
+          }
+        }
+      }
+    ],
+    "background": [
+      {
+        "properties": {
+          "color": {
+            "solid": {
+              "color": {
+                "expr": {
+                  "Literal": {
+                    "Value": "'#F3F5F8'"
+                  }
+                }
+              }
+            }
+          },
+          "transparency": {
+            "expr": {
+              "Literal": {
+                "Value": "0D"
+              }
+            }
+          }
+        }
+      }
+    ]
+  },
+  "visualInteractions": [
+    {
+      "source": "778443bbc2d754128f15",
+      "target": "c543459b7ed31136d922",
+      "type": "NoFilter"
+    },
+    {
+      "source": "778443bbc2d754128f15",
+      "target": "8d3363e4382edea9a5fa",
+      "type": "NoFilter"
+    }
+  ]
+}

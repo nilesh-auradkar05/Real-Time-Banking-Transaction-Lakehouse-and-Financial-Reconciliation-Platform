@@ -1,0 +1,91 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
+  "name": "a610c3dbbc4e64e748cf",
+  "position": {
+    "x": 16,
+    "y": 120,
+    "z": 0,
+    "height": 88.000000000000014,
+    "width": 224,
+    "tabOrder": 0
+  },
+  "visual": {
+    "visualType": "cardVisual",
+    "query": {
+      "queryState": {
+        "Data": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "MART_CUSTOMER_360"
+                    }
+                  },
+                  "Property": "Clients"
+                }
+              },
+              "queryRef": "MART_CUSTOMER_360.Clients",
+              "nativeQueryRef": "Clients",
+              "displayName": "Clients",
+              "format": "#,0"
+            }
+          ]
+        }
+      }
+    },
+    "objects": {
+      "value": [
+        {
+          "properties": {
+            "labelDisplayUnits": {
+              "expr": {
+                "Literal": {
+                  "Value": "1D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "MART_CUSTOMER_360.Clients"
+          }
+        }
+      ]
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  },
+  "filterConfig": {
+    "filters": [
+      {
+        "name": "4e4cb325f9f9a32732b8",
+        "field": {
+          "Measure": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "MART_CUSTOMER_360"
+              }
+            },
+            "Property": "Clients"
+          }
+        },
+        "type": "Advanced"
+      }
+    ]
+  }
+}

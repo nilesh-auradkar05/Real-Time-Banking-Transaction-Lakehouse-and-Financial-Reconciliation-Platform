@@ -1,0 +1,330 @@
+table MART_REPLAY_RUN_QUALITY
+	lineageTag: 04bd203f-28cf-4096-9fb9-46705b601787
+
+	measure 'Replay Runs' = CALCULATE ( COUNTROWS ( MART_REPLAY_RUN_QUALITY ), MART_REPLAY_RUN_QUALITY[REPLAY_RUN_KEY] <> -1 )
+		formatString: #,0
+		displayFolder: Pipeline quality
+		lineageTag: 49e0a59f-e1fa-465d-9d99-d09b1d0c0cb2
+
+	measure 'Changes Committed' = SUM ( MART_REPLAY_RUN_QUALITY[COMMITTED_CHANGES] )
+		formatString: #,0
+		displayFolder: Pipeline quality
+		lineageTag: 8643d937-d796-4197-97ca-b34f712f9d55
+
+	measure 'Delivered %' =
+			VAR Delivered = SUM ( MART_REPLAY_RUN_QUALITY[DELIVERED] ) + SUM ( MART_REPLAY_RUN_QUALITY[DUPLICATE_DELIVERED] )
+			VAR Judged = Delivered + SUM ( MART_REPLAY_RUN_QUALITY[MISSING] ) + SUM ( MART_REPLAY_RUN_QUALITY[MISSING_ACKNOWLEDGED] ) + SUM ( MART_REPLAY_RUN_QUALITY[RECOVERED_BY_SNAPSHOT] )
+			RETURN DIVIDE ( Delivered, Judged )
+		formatString: 0.00%
+		displayFolder: Pipeline quality
+		lineageTag: 767e6a87-b0c8-4fbe-a57f-49a7e0d63164
+
+	measure 'Missing Changes' = SUM ( MART_REPLAY_RUN_QUALITY[MISSING] )
+		formatString: #,0
+		displayFolder: Pipeline quality
+		lineageTag: b981f91b-f89f-4a06-8434-9693c4a29406
+
+	measure 'Unexpected Changes' = SUM ( MART_REPLAY_RUN_QUALITY[UNEXPECTED_CHANGES] )
+		formatString: #,0
+		displayFolder: Pipeline quality
+		lineageTag: f3c15e99-c692-42a8-9d07-018463d44dec
+
+	measure 'Latest p95 End-to-End (s)' =
+			VAR LastStart = CALCULATE ( MAX ( MART_REPLAY_RUN_QUALITY[STARTED_AT_UTC] ), MART_REPLAY_RUN_QUALITY[REPLAY_RUN_KEY] <> -1 )
+			RETURN CALCULATE ( MAX ( MART_REPLAY_RUN_QUALITY[P95_END_TO_END_SECONDS] ), MART_REPLAY_RUN_QUALITY[STARTED_AT_UTC] = LastStart )
+		formatString: #,0.0
+		displayFolder: Pipeline quality
+		lineageTag: b9207f7f-8ccf-46e4-a077-035afe346aae
+
+	measure 'Peak Throughput (changes/s)' = MAX ( MART_REPLAY_RUN_QUALITY[COMMITTED_CHANGES_PER_SECOND] )
+		formatString: #,0
+		displayFolder: Pipeline quality
+		lineageTag: 33a36aa4-2585-4291-82e3-4ddde69e2579
+
+	column REPLAY_RUN_KEY
+		dataType: double
+		lineageTag: ab002250-c192-4347-b979-7e4595fcef45
+		summarizeBy: sum
+		sourceColumn: REPLAY_RUN_KEY
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column REPLAY_RUN_ID
+		dataType: double
+		lineageTag: 1b0356f8-5afe-4656-b6b3-ab07eb5cc58b
+		summarizeBy: count
+		sourceColumn: REPLAY_RUN_ID
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column SCENARIO
+		dataType: string
+		lineageTag: 277dc688-1176-4cce-8063-9f1fb332d2e4
+		summarizeBy: none
+		sourceColumn: SCENARIO
+
+		annotation SummarizationSetBy = Automatic
+
+	column RUN_STATUS
+		dataType: string
+		lineageTag: c5965a81-cc1c-4031-813a-1e6b7f0bc0b2
+		summarizeBy: none
+		sourceColumn: RUN_STATUS
+
+		annotation SummarizationSetBy = Automatic
+
+	column STARTED_AT_UTC
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 9e3c6572-ede3-4c11-8bca-431f358e7f5e
+		summarizeBy: none
+		sourceColumn: STARTED_AT_UTC
+
+		variation Variation
+			isDefault
+			relationship: 57917db5-5b9f-4a11-b5c0-08889a8544a5
+			defaultHierarchy: LocalDateTable_4ab2c699-e741-4095-9e8e-034410586ad0.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+	column ENDED_AT_UTC
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 3c67935c-9e88-4a62-b1b1-5b77672f575d
+		summarizeBy: none
+		sourceColumn: ENDED_AT_UTC
+
+		variation Variation
+			isDefault
+			relationship: 4bc0ef86-b56c-46fa-b86f-364b8a91a0b6
+			defaultHierarchy: LocalDateTable_cf95ac5f-3c98-4622-a69c-6ab2256932ce.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+	column RUN_DURATION_SECONDS
+		dataType: double
+		lineageTag: 03b1cc89-6c42-41a0-8a68-f29af3fe9142
+		summarizeBy: sum
+		sourceColumn: RUN_DURATION_SECONDS
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column PLANNED_CHANGES
+		dataType: double
+		lineageTag: d2383d0e-1efa-4b97-bc27-3ecbc3dcae56
+		summarizeBy: sum
+		sourceColumn: PLANNED_CHANGES
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column COMMITTED_CHANGES
+		dataType: double
+		lineageTag: a200918c-d9f2-4c12-9d36-a4f02d35d171
+		summarizeBy: sum
+		sourceColumn: COMMITTED_CHANGES
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column DELIVERED
+		dataType: double
+		lineageTag: e03092c3-530e-424b-b514-72f2c78ddfb9
+		summarizeBy: sum
+		sourceColumn: DELIVERED
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column DUPLICATE_DELIVERED
+		dataType: double
+		lineageTag: 1318afdc-e25a-4f61-8662-820828dc2c08
+		summarizeBy: sum
+		sourceColumn: DUPLICATE_DELIVERED
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column MISSING
+		dataType: double
+		lineageTag: 2e315dd2-3deb-4830-93f1-6ff3e2ffaeea
+		summarizeBy: sum
+		sourceColumn: MISSING
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column MISSING_ACKNOWLEDGED
+		dataType: double
+		lineageTag: a4e6de37-de39-4394-9afd-ff9e3b3e7ed4
+		summarizeBy: sum
+		sourceColumn: MISSING_ACKNOWLEDGED
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column RECOVERED_BY_SNAPSHOT
+		dataType: double
+		lineageTag: 478ba70a-12d8-45c2-bb88-417a9debb45f
+		summarizeBy: sum
+		sourceColumn: RECOVERED_BY_SNAPSHOT
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column PENDING
+		dataType: double
+		lineageTag: 3ce54d80-2fc9-4e32-b531-34aa1cfcb376
+		summarizeBy: sum
+		sourceColumn: PENDING
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column NOT_COMMITTED
+		dataType: double
+		lineageTag: 4aa8ebd8-0fd2-4afa-a400-1f23661d20c1
+		summarizeBy: sum
+		sourceColumn: NOT_COMMITTED
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column UNEXPECTED_CHANGES
+		dataType: double
+		lineageTag: a2e4b2ea-3f69-491c-bdd2-ff262a1ef0b8
+		summarizeBy: sum
+		sourceColumn: UNEXPECTED_CHANGES
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column LATE_INJECTED
+		dataType: double
+		lineageTag: fcea8e79-ac1c-4e95-a7d5-ec57a9ed1672
+		summarizeBy: sum
+		sourceColumn: LATE_INJECTED
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column LATE_DELIVERED
+		dataType: double
+		lineageTag: c36d87d6-6855-4e86-a775-966f3ac60d26
+		summarizeBy: sum
+		sourceColumn: LATE_DELIVERED
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column DELIVERED_PCT
+		dataType: double
+		lineageTag: 7e5ad7fe-566a-411c-a5d7-c7c1c9a060d2
+		summarizeBy: sum
+		sourceColumn: DELIVERED_PCT
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column STATE_CONVERGED_PCT
+		dataType: double
+		lineageTag: fae51c41-7227-45c7-b5bb-f1ff1bde5d62
+		summarizeBy: sum
+		sourceColumn: STATE_CONVERGED_PCT
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column P50_END_TO_END_SECONDS
+		dataType: double
+		lineageTag: 0c358424-eb34-4653-8688-de790137efa7
+		summarizeBy: sum
+		sourceColumn: P50_END_TO_END_SECONDS
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column P95_END_TO_END_SECONDS
+		dataType: double
+		lineageTag: edb269e1-4792-4d8d-ad83-09eaeb3aec99
+		summarizeBy: sum
+		sourceColumn: P95_END_TO_END_SECONDS
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column P95_CAPTURE_SECONDS
+		dataType: double
+		lineageTag: f08d374a-4fd3-40fc-8a70-3e1879499def
+		summarizeBy: sum
+		sourceColumn: P95_CAPTURE_SECONDS
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column P95_LANDING_SECONDS
+		dataType: double
+		lineageTag: 9bfa5591-3f1b-4031-aaf6-913e6d145fdd
+		summarizeBy: sum
+		sourceColumn: P95_LANDING_SECONDS
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column P95_LOAD_SECONDS
+		dataType: double
+		lineageTag: c3289ba2-d1cc-482d-80ea-fcd0ea6fc6ff
+		summarizeBy: sum
+		sourceColumn: P95_LOAD_SECONDS
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column COMMITTED_CHANGES_PER_SECOND
+		dataType: double
+		lineageTag: da2e1e88-bda3-49ba-b3c4-ffd398d40516
+		summarizeBy: sum
+		sourceColumn: COMMITTED_CHANGES_PER_SECOND
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition MART_REPLAY_RUN_QUALITY = m
+		mode: import
+		source =
+				let
+				  Source = Snowflake.Databases("RGPTGVT-DXC99026.snowflakecomputing.com", "BANKING_BI_WH", [Implementation = "2.0"]),
+				  #"Navigation 1" = Source{[Name = "BANKING_LAKEHOUSE", Kind = "Database"]}[Data],
+				  #"Navigation 2" = #"Navigation 1"{[Name = "MARTS", Kind = "Schema"]}[Data],
+				  #"Navigation 3" = #"Navigation 2"{[Name = "MART_REPLAY_RUN_QUALITY", Kind = "Table"]}[Data]
+				in
+				  #"Navigation 3"
+
+	annotation PBI_ResultType = Table
+
